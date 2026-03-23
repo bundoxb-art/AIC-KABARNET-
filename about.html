@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About Us — AIC Kabarnet Town Church</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --forest:#1a3d2b; --green:#2a6041; --leaf:#3d8c5a;
+  --gold:#c9922a;   --amber:#e8a838; --cream:#f9f4ec;
+  --warm:#f3ead8;   --text:#1c1c1c;  --muted:#5a5a5a;
+  --border:#e5e7eb; --white:#ffffff;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Nunito',sans-serif;color:var(--text);background:var(--white);overflow-x:hidden;}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  background:rgba(26,61,43,0.97);backdrop-filter:blur(10px);
+  padding:0 5%;display:flex;align-items:center;justify-content:space-between;
+  height:70px;box-shadow:0 2px 20px rgba(0,0,0,0.3);
+}
+.nav-logo{display:flex;align-items:center;gap:14px;text-decoration:none;}
+.logo-circle{
+  width:48px;height:48px;border-radius:50%;
+  background:linear-gradient(135deg,var(--gold),var(--amber));
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Playfair Display',serif;font-size:20px;font-weight:900;color:var(--forest);
+  flex-shrink:0;box-shadow:0 0 0 3px rgba(201,146,42,0.3);
+}
+.logo-text{color:var(--white);}
+.logo-text .bold{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;display:block;}
+.logo-text .sub{font-size:11px;color:var(--amber);letter-spacing:1.5px;text-transform:uppercase;display:block;}
+.nav-links{display:flex;gap:6px;align-items:center;}
+.nav-links a{color:rgba(255,255,255,0.85);text-decoration:none;padding:7px 14px;border-radius:6px;font-size:14px;font-weight:500;transition:all .2s;}
+.nav-links a:hover{background:rgba(255,255,255,0.12);color:var(--amber);}
+.nav-links a.active{background:rgba(201,146,42,0.25);color:var(--amber);}
+.nav-cta{background:var(--gold)!important;color:var(--forest)!important;font-weight:700!important;}
+.nav-cta:hover{background:var(--amber)!important;}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;}
+.hamburger span{width:24px;height:2px;background:white;border-radius:2px;}
+
+/* ── PAGE HERO ── */
+.page-hero{
+  margin-top:70px;
+  background:
+    linear-gradient(160deg,rgba(26,61,43,0.92) 0%,rgba(42,96,65,0.8) 60%,rgba(201,146,42,0.25) 100%),
+    url('https://images.unsplash.com/photo-1519406596751-0a3ccc4937fe?w=1600&q=80') center/cover;
+  padding:90px 8% 80px;
+  position:relative;overflow:hidden;
+}
+.page-hero::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:80px;
+  background:linear-gradient(to top,var(--white),transparent);
+}
+.hero-content{max-width:700px;position:relative;z-index:1;}
+.breadcrumb{display:flex;align-items:center;gap:8px;margin-bottom:20px;}
+.breadcrumb a{color:rgba(255,255,255,0.6);text-decoration:none;font-size:13px;transition:color .2s;}
+.breadcrumb a:hover{color:var(--amber);}
+.breadcrumb span{color:var(--amber);font-size:13px;}
+.breadcrumb .sep{color:rgba(255,255,255,0.3);font-size:13px;}
+.page-hero h1{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2.5rem,6vw,4.5rem);font-weight:900;
+  color:white;line-height:1.05;margin-bottom:18px;
+  animation:fadeUp .6s ease both;
+}
+.page-hero h1 em{color:var(--amber);font-style:normal;}
+.page-hero p{
+  font-size:1.1rem;color:rgba(255,255,255,0.82);
+  line-height:1.75;max-width:560px;
+  animation:fadeUp .6s .15s ease both;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── SECTION TABS ── */
+.section-tabs{
+  display:flex;gap:0;padding:0 8%;
+  background:white;border-bottom:2px solid var(--border);
+  position:sticky;top:70px;z-index:100;
+  overflow-x:auto;
+}
+.tab-link{
+  padding:18px 24px;text-decoration:none;
+  color:var(--muted);font-weight:600;font-size:.92rem;
+  border-bottom:3px solid transparent;margin-bottom:-2px;
+  white-space:nowrap;transition:all .2s;
+}
+.tab-link:hover{color:var(--green);}
+.tab-link.active{color:var(--forest);border-bottom-color:var(--gold);}
+
+/* ── SHARED SECTION STYLES ── */
+.section{padding:80px 8%;}
+.section-alt{background:var(--cream);}
+.section-dark{background:var(--forest);color:white;}
+.sec-tag{
+  display:inline-block;background:rgba(42,96,65,0.1);color:var(--green);
+  padding:5px 16px;border-radius:50px;font-size:12px;font-weight:700;
+  letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;
+}
+.section-dark .sec-tag{background:rgba(201,146,42,0.2);color:var(--amber);}
+.sec-head{margin-bottom:54px;}
+.sec-head.center{text-align:center;}
+.sec-head.center .accent-line{margin:14px auto 0;}
+.sec-head h2{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(1.8rem,4vw,2.8rem);font-weight:800;line-height:1.2;
+}
+.sec-head p{font-size:1.02rem;color:var(--muted);line-height:1.8;margin-top:12px;max-width:640px;}
+.section-dark .sec-head p{color:rgba(255,255,255,0.7);}
+.accent-line{width:50px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--gold),var(--amber));margin-top:14px;}
+
+/* ── HISTORY ── */
+.history-grid{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center;}
+.history-img{
+  position:relative;border-radius:24px;overflow:hidden;
+  background:linear-gradient(160deg,var(--leaf),var(--forest));
+  height:480px;
+}
+.history-img-inner{
+  width:100%;height:100%;
+  background:url('https://images.unsplash.com/photo-1438232992991-995b671e4483?w=900&q=80') center/cover;
+  opacity:0.7;
+}
+.history-year-badge{
+  position:absolute;bottom:24px;left:24px;
+  background:linear-gradient(135deg,var(--gold),var(--amber));
+  color:var(--forest);padding:18px 24px;border-radius:16px;
+  box-shadow:0 8px 24px rgba(0,0,0,0.2);
+}
+.history-year-badge .year{font-family:'Playfair Display',serif;font-size:2.4rem;font-weight:900;line-height:1;}
+.history-year-badge .yr-label{font-size:11px;font-weight:700;letter-spacing:1px;margin-top:3px;}
+.history-text h3{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:800;margin:20px 0 12px;color:var(--forest);}
+.history-text p{color:var(--muted);line-height:1.85;font-size:1rem;margin-bottom:16px;}
+.history-text blockquote{
+  border-left:4px solid var(--gold);padding-left:20px;
+  font-family:'Playfair Display',serif;font-size:1.05rem;
+  color:var(--forest);font-style:italic;margin:24px 0;
+}
+
+/* ── TIMELINE ── */
+.timeline{position:relative;max-width:800px;margin:0 auto;}
+.timeline::before{
+  content:'';position:absolute;left:50%;top:0;bottom:0;
+  width:2px;background:linear-gradient(to bottom,var(--gold),var(--amber));
+  transform:translateX(-50%);
+}
+.tl-item{
+  display:grid;grid-template-columns:1fr 60px 1fr;
+  gap:20px;align-items:center;margin-bottom:40px;
+}
+.tl-item:nth-child(odd) .tl-left{text-align:right;}
+.tl-item:nth-child(odd) .tl-right{opacity:0;}
+.tl-item:nth-child(even) .tl-left{opacity:0;}
+.tl-dot{
+  width:48px;height:48px;border-radius:50%;
+  background:linear-gradient(135deg,var(--gold),var(--amber));
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Playfair Display',serif;font-size:.82rem;font-weight:900;
+  color:var(--forest);box-shadow:0 0 0 6px rgba(201,146,42,0.2);
+  z-index:1;justify-self:center;flex-shrink:0;
+}
+.tl-content{
+  background:white;border-radius:14px;padding:20px;
+  border:1px solid var(--border);
+  box-shadow:0 2px 10px rgba(0,0,0,0.05);
+}
+.tl-year{color:var(--gold);font-weight:800;font-size:.85rem;letter-spacing:1px;margin-bottom:5px;}
+.tl-content h4{font-family:'Playfair Display',serif;font-size:1rem;font-weight:800;margin-bottom:6px;color:var(--forest);}
+.tl-content p{font-size:.88rem;color:var(--muted);line-height:1.65;}
+
+/* ── LEADERSHIP ── */
+.leadership-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px;}
+.leader-card{
+  background:white;border-radius:20px;overflow:hidden;
+  border:1px solid var(--border);
+  box-shadow:0 2px 12px rgba(0,0,0,0.06);
+  transition:all .25s;
+}
+.leader-card:hover{transform:translateY(-6px);box-shadow:0 16px 40px rgba(42,96,65,0.12);border-color:var(--leaf);}
+.leader-photo{
+  height:220px;
+  background:linear-gradient(160deg,var(--leaf),var(--forest));
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+}
+.leader-photo .placeholder-icon{font-size:5rem;color:rgba(255,255,255,0.25);}
+.leader-role-badge{
+  position:absolute;top:16px;left:16px;
+  background:linear-gradient(135deg,var(--gold),var(--amber));
+  color:var(--forest);padding:4px 12px;border-radius:50px;
+  font-size:.72rem;font-weight:800;letter-spacing:.5px;
+}
+.leader-info{padding:24px;}
+.leader-info h3{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:800;margin-bottom:4px;color:var(--forest);}
+.leader-role{color:var(--gold);font-size:.88rem;font-weight:700;margin-bottom:12px;}
+.leader-info p{color:var(--muted);font-size:.88rem;line-height:1.7;}
+.leader-social{display:flex;gap:8px;margin-top:14px;}
+.l-social-btn{
+  width:32px;height:32px;border-radius:8px;background:var(--cream);
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;text-decoration:none;transition:all .2s;
+}
+.l-social-btn:hover{background:var(--gold);color:var(--forest);}
+
+/* ── CORE VALUES ── */
+.values-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;}
+.value-card{
+  background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);
+  border-radius:18px;padding:32px 24px;text-align:center;
+  transition:all .25s;
+}
+.value-card:hover{background:rgba(255,255,255,0.13);transform:translateY(-4px);}
+.value-icon{font-size:2.8rem;margin-bottom:16px;display:block;}
+.value-card h3{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:800;color:white;margin-bottom:10px;}
+.value-card p{font-size:.88rem;color:rgba(255,255,255,0.65);line-height:1.7;}
+
+/* ── VISION MISSION ── */
+.vm-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;}
+.vm-card{border-radius:20px;padding:40px;position:relative;overflow:hidden;}
+.vm-card.vision{background:var(--forest);color:white;}
+.vm-card.mission{background:var(--cream);border:2px solid rgba(201,146,42,0.3);}
+.vm-card .big-letter{
+  font-family:'Playfair Display',serif;font-size:8rem;font-weight:900;
+  position:absolute;top:-20px;right:20px;line-height:1;
+  opacity:0.07;color:white;
+}
+.vm-card.mission .big-letter{color:var(--gold);}
+.vm-label{font-size:.78rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;margin-bottom:16px;}
+.vm-card.vision .vm-label{color:var(--amber);}
+.vm-card.mission .vm-label{color:var(--gold);}
+.vm-card h3{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:800;margin-bottom:16px;line-height:1.3;}
+.vm-card.vision h3{color:white;}
+.vm-card.mission h3{color:var(--forest);}
+.vm-card p{line-height:1.85;font-size:1rem;}
+.vm-card.vision p{color:rgba(255,255,255,0.78);}
+.vm-card.mission p{color:var(--muted);}
+
+/* ── SCRIPTURE BANNER ── */
+.scripture-banner{
+  background:linear-gradient(135deg,var(--gold),var(--amber));
+  padding:60px 8%;text-align:center;
+}
+.scripture-banner blockquote{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(1.3rem,3vw,2rem);font-weight:700;
+  color:var(--forest);line-height:1.5;
+  max-width:750px;margin:0 auto 14px;font-style:italic;
+}
+.scripture-banner cite{font-size:.95rem;font-weight:800;color:var(--forest);opacity:0.7;}
+
+/* ── CTA ── */
+.cta-section{
+  background:var(--cream);padding:80px 8%;text-align:center;
+}
+.cta-section h2{font-family:'Playfair Display',serif;font-size:2.4rem;font-weight:900;color:var(--forest);margin-bottom:16px;}
+.cta-section p{color:var(--muted);font-size:1.05rem;max-width:500px;margin:0 auto 32px;line-height:1.75;}
+.cta-buttons{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+.btn-primary{
+  background:linear-gradient(135deg,var(--gold),var(--amber));
+  color:var(--forest);padding:14px 32px;border-radius:8px;
+  text-decoration:none;font-weight:700;font-size:1rem;
+  box-shadow:0 4px 20px rgba(201,146,42,0.35);transition:all .2s;
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(201,146,42,0.45);}
+.btn-outline{
+  border:2px solid var(--forest);color:var(--forest);
+  padding:14px 32px;border-radius:8px;text-decoration:none;
+  font-weight:600;font-size:1rem;transition:all .2s;
+}
+.btn-outline:hover{background:var(--forest);color:white;}
+
+/* ── FOOTER ── */
+footer{background:var(--forest);color:rgba(255,255,255,0.65);text-align:center;padding:24px;font-size:.88rem;}
+footer a{color:var(--amber);text-decoration:none;margin:0 8px;}
+footer a:hover{color:white;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .history-grid,.vm-grid{grid-template-columns:1fr;}
+  .timeline::before{left:28px;}
+  .tl-item{grid-template-columns:60px 1fr;gap:14px;}
+  .tl-item:nth-child(odd) .tl-left,.tl-item:nth-child(even) .tl-left{display:none;}
+  .tl-item:nth-child(odd) .tl-right,.tl-item:nth-child(even) .tl-right{opacity:1;}
+  .tl-dot{justify-self:start;}
+  .nav-links{display:none;}
+  .hamburger{display:flex;}
+}
+@media(max-width:600px){
+  .section{padding:60px 5%;}
+  .page-hero{padding:60px 5% 50px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ NAV ══ -->
+<nav>
+  <a class="nav-logo" href="index.html">
+    <div class="logo-circle">AIC</div>
+    <div class="logo-text">
+      <span class="bold">AIC Kabarnet Town Church</span>
+      <span class="sub">Africa Inland Church Kenya</span>
+    </div>
+  </a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="about.html" class="active">About</a>
+    <a href="services.html">Services</a>
+    <a href="ministries.html">Ministries</a>
+    <a href="events.html">Events</a>
+    <a href="prayer.html">🙏 Prayer</a>
+    <a href="register.html">Join Us</a>
+    <a href="contact.html">Contact</a>
+    <a href="contact.html" class="nav-cta">Give Online</a>
+  </div>
+  <div class="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ══ HERO ══ -->
+<div class="page-hero">
+  <div class="hero-content">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a>
+      <span class="sep">›</span>
+      <span>About Us</span>
+    </div>
+    <h1>Our Story,<br>Our <em>Faith</em></h1>
+    <p>Discover the heart behind AIC Kabarnet Town Church — our history, our people, our values, and the vision that drives everything we do.</p>
+  </div>
+</div>
+
+<!-- ══ STICKY TABS ══ -->
+<div class="section-tabs">
+  <a class="tab-link active" href="#history">Our History</a>
+  <a class="tab-link" href="#vision">Vision & Mission</a>
+  <a class="tab-link" href="#leadership">Leadership</a>
+  <a class="tab-link" href="#values">Core Values</a>
+  <a class="tab-link" href="#timeline">Timeline</a>
+</div>
+
+<!-- ══ HISTORY ══ -->
+<section class="section" id="history">
+  <div class="history-grid">
+    <div class="history-img">
+      <div class="history-img-inner"></div>
+      <div class="history-year-badge">
+        <div class="year">1980s</div>
+        <div class="yr-label">FOUNDED</div>
+      </div>
+    </div>
+    <div class="history-text">
+      <div class="sec-tag">Our Heritage</div>
+      <h2 style="font-family:'Playfair Display',serif;font-size:clamp(1.8rem,3.5vw,2.6rem);font-weight:900;line-height:1.15;margin-bottom:20px;">Rooted in Faith,<br>Growing in Grace</h2>
+      <p>AIC Kabarnet Town Church was established by the Africa Inland Mission (AIM) as part of the broader Africa Inland Church Kenya (AICK) network. The church was planted in Kabarnet — the county headquarters of Baringo — to bring the Gospel of Jesus Christ to the heart of the Rift Valley region.</p>
+      <h3>Our Founding</h3>
+      <p>From humble beginnings, the church started with a small group of faithful believers committed to worship, prayer, and outreach. Over the decades, it has grown into a thriving congregation that serves hundreds of members across Kabarnet Town and the surrounding villages.</p>
+      <blockquote>"We were built on the foundation of the apostles and prophets, with Christ Jesus himself as the chief cornerstone." — Ephesians 2:20</blockquote>
+      <h3>Growth Over the Years</h3>
+      <p>Through faithful pastoral leadership, dedicated church members, and the grace of God, AIC Kabarnet Town Church has grown significantly — establishing ministries for youth, women, men, and children, and extending its reach through community outreach and missions programmes.</p>
+      <p>Today the church stands as a beacon of hope and transformation in Baringo County, committed to the Great Commission and the Great Commandment.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ VISION & MISSION ══ -->
+<section class="section section-alt" id="vision">
+  <div class="sec-head center">
+    <div class="sec-tag">Our Purpose</div>
+    <h2>Vision & Mission</h2>
+    <p>Everything we do flows from a clear sense of calling — to love God, love people, and make disciples.</p>
+    <div class="accent-line"></div>
+  </div>
+  <div class="vm-grid">
+    <div class="vm-card vision">
+      <div class="big-letter">V</div>
+      <div class="vm-label">🎯 Our Vision</div>
+      <h3>"A vibrant, Christ-centred church transforming lives and communities."</h3>
+      <p>We envision a church that is spiritually strong, numerically growing, and deeply engaged in the transformation of Kabarnet and the surrounding region through the power of the Holy Spirit — reaching every tribe, tongue, and generation for Jesus Christ.</p>
+    </div>
+    <div class="vm-card mission">
+      <div class="big-letter">M</div>
+      <div class="vm-label">🌱 Our Mission</div>
+      <h3>"To make disciples of all nations through worship, prayer, fellowship and service."</h3>
+      <p>We exist to fulfil the Great Commission by making disciples who know God, love one another, and serve the world. We do this through Bible-centred teaching, Spirit-led worship, intentional discipleship, and compassionate outreach to our community.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CORE VALUES ══ -->
+<section class="section section-dark" id="values">
+  <div class="sec-head center">
+    <div class="sec-tag">What We Stand For</div>
+    <h2 style="color:white;">Our Core Values</h2>
+    <p>These values guide every decision, every ministry, and every relationship within AIC Kabarnet Town Church.</p>
+    <div class="accent-line"></div>
+  </div>
+  <div class="values-grid">
+    <div class="value-card">
+      <span class="value-icon">✝️</span>
+      <h3>Biblical Truth</h3>
+      <p>We are a Bible-centred church. The Word of God is our final authority in all matters of faith and life.</p>
+    </div>
+    <div class="value-card">
+      <span class="value-icon">🙏</span>
+      <h3>Prayer & Worship</h3>
+      <p>We are a praying church. Worship and intercession are at the heart of who we are and what we do.</p>
+    </div>
+    <div class="value-card">
+      <span class="value-icon">🤝</span>
+      <h3>Fellowship</h3>
+      <p>We believe in deep, authentic community. Every person is valued, known, and loved in this family.</p>
+    </div>
+    <div class="value-card">
+      <span class="value-icon">🌍</span>
+      <h3>Evangelism</h3>
+      <p>We are passionate about sharing the Gospel — in Kabarnet, across Kenya, and to the ends of the earth.</p>
+    </div>
+    <div class="value-card">
+      <span class="value-icon">💡</span>
+      <h3>Discipleship</h3>
+      <p>We are committed to making mature disciples — teaching, mentoring and equipping every believer to grow.</p>
+    </div>
+    <div class="value-card">
+      <span class="value-icon">💝</span>
+      <h3>Service & Justice</h3>
+      <p>We serve our community with the love of Christ — caring for the poor, the vulnerable, and the marginalised.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ LEADERSHIP ══ -->
+<section class="section" id="leadership">
+  <div class="sec-head center">
+    <div class="sec-tag">Meet the Team</div>
+    <h2>Our Leadership</h2>
+    <p>Servant leaders committed to shepherding AIC Kabarnet Town Church with love, integrity, and faithfulness.</p>
+    <div class="accent-line"></div>
+  </div>
+  <div class="leadership-grid">
+    <div class="leader-card">
+      <div class="leader-photo">
+        <div class="placeholder-icon">👤</div>
+        <div class="leader-role-badge">Senior Pastor</div>
+      </div>
+      <div class="leader-info">
+        <h3>Rev. [Pastor Name]</h3>
+        <div class="leader-role">Senior Pastor</div>
+        <p>Leads the church with a heart for God and a passion for discipleship. Committed to sound Biblical teaching and growing a healthy, Spirit-filled congregation.</p>
+        <div class="leader-social">
+          <a class="l-social-btn" href="contact.html" title="Contact">✉️</a>
+          <a class="l-social-btn" href="prayer.html" title="Prayer">🙏</a>
+        </div>
+      </div>
+    </div>
+    <div class="leader-card">
+      <div class="leader-photo" style="background:linear-gradient(160deg,#2a5a8a,#1a3a5e);">
+        <div class="placeholder-icon">👤</div>
+        <div class="leader-role-badge">Associate Pastor</div>
+      </div>
+      <div class="leader-info">
+        <h3>Rev. [Pastor Name]</h3>
+        <div class="leader-role">Associate Pastor — Discipleship</div>
+        <p>Oversees discipleship, small groups, and member care. Passionate about helping every believer grow in their faith and find their place in the body of Christ.</p>
+        <div class="leader-social">
+          <a class="l-social-btn" href="contact.html" title="Contact">✉️</a>
+        </div>
+      </div>
+    </div>
+    <div class="leader-card">
+      <div class="leader-photo" style="background:linear-gradient(160deg,#5a4a1a,#3a2a0a);">
+        <div class="placeholder-icon">👤</div>
+        <div class="leader-role-badge">Church Elder</div>
+      </div>
+      <div class="leader-info">
+        <h3>[Elder Name]</h3>
+        <div class="leader-role">Chairman, Church Elders Board</div>
+        <p>Provides spiritual oversight and governance of the church. Committed to upholding the values and vision of AIC Kabarnet Town Church.</p>
+        <div class="leader-social">
+          <a class="l-social-btn" href="contact.html" title="Contact">✉️</a>
+        </div>
+      </div>
+    </div>
+    <div class="leader-card">
+      <div class="leader-photo" style="background:linear-gradient(160deg,#1a4a4a,#0a2a2a);">
+        <div class="placeholder-icon">👤</div>
+        <div class="leader-role-badge">Church Secretary</div>
+      </div>
+      <div class="leader-info">
+        <h3>[Secretary Name]</h3>
+        <div class="leader-role">Church Secretary & Administrator</div>
+        <p>Manages the day-to-day administration of the church, coordinates ministry activities, and ensures smooth communication across all departments.</p>
+        <div class="leader-social">
+          <a class="l-social-btn" href="contact.html" title="Contact">✉️</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ TIMELINE ══ -->
+<section class="section section-alt" id="timeline">
+  <div class="sec-head center">
+    <div class="sec-tag">Our Journey</div>
+    <h2>Church Timeline</h2>
+    <p>Key milestones in the story of AIC Kabarnet Town Church — faithfully walking with God through the decades.</p>
+    <div class="accent-line"></div>
+  </div>
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-content tl-left">
+        <div class="tl-year">1980s</div>
+        <h4>Church Founded</h4>
+        <p>AIC Kabarnet Town Church is established by Africa Inland Mission as part of its evangelism outreach in Baringo County.</p>
+      </div>
+      <div class="tl-dot">80s</div>
+      <div class="tl-right"></div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-left"></div>
+      <div class="tl-dot">90s</div>
+      <div class="tl-content tl-right">
+        <div class="tl-year">1990s</div>
+        <h4>Rapid Growth</h4>
+        <p>The congregation grows rapidly. Youth and women's ministries are formally established to serve the growing membership.</p>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-content tl-left">
+        <div class="tl-year">2000s</div>
+        <h4>New Sanctuary Built</h4>
+        <p>A permanent church building is constructed to accommodate the growing congregation and serve as a centre for community activities.</p>
+      </div>
+      <div class="tl-dot">00s</div>
+      <div class="tl-right"></div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-left"></div>
+      <div class="tl-dot">10s</div>
+      <div class="tl-content tl-right">
+        <div class="tl-year">2010s</div>
+        <h4>Community Outreach Expansion</h4>
+        <p>Launch of missions and outreach programmes reaching surrounding villages and underserved communities across Baringo County.</p>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-content tl-left">
+        <div class="tl-year">2020s</div>
+        <h4>Digital Transformation</h4>
+        <p>The church launches its website and expands its digital presence, enabling members and visitors to connect online with sermons, events and prayer.</p>
+      </div>
+      <div class="tl-dot">Now</div>
+      <div class="tl-right"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SCRIPTURE ══ -->
+<div class="scripture-banner">
+  <blockquote>"For we are God's handiwork, created in Christ Jesus to do good works, which God prepared in advance for us to do."</blockquote>
+  <cite>— Ephesians 2:10</cite>
+</div>
+
+<!-- ══ CTA ══ -->
+<div class="cta-section">
+  <div class="sec-tag" style="display:inline-block;margin-bottom:14px;">You Are Welcome Here</div>
+  <h2>Become Part of Our Story</h2>
+  <p>Every great story has room for more characters. Come join the AIC Kabarnet family — your chapter starts here.</p>
+  <div class="cta-buttons">
+    <a href="register.html" class="btn-primary">Register as a Member</a>
+    <a href="contact.html" class="btn-outline">Contact Us</a>
+  </div>
+</div>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  © 2026 AIC Kabarnet Town Church &nbsp;·&nbsp;
+  <a href="index.html">Home</a>
+  <a href="about.html">About</a>
+  <a href="services.html">Services</a>
+  <a href="ministries.html">Ministries</a>
+  <a href="events.html">Events</a>
+  <a href="prayer.html">Prayer</a>
+  <a href="register.html">Join Us</a>
+  <a href="contact.html">Contact</a>
+  <a href="admin.html">Admin</a>
+</footer>
+
+<script>
+function toggleMenu(){
+  const nl=document.querySelector('.nav-links');
+  nl.style.display=nl.style.display==='flex'?'none':'flex';
+  nl.style.flexDirection='column';nl.style.position='absolute';
+  nl.style.top='70px';nl.style.left='0';nl.style.right='0';
+  nl.style.background='rgba(26,61,43,0.98)';nl.style.padding='20px 5%';
+}
+// Tab active on scroll
+const tabs=document.querySelectorAll('.tab-link');
+const sections=document.querySelectorAll('section[id]');
+window.addEventListener('scroll',()=>{
+  let current='';
+  sections.forEach(s=>{if(window.scrollY>=s.offsetTop-160)current=s.id;});
+  tabs.forEach(t=>{
+    t.classList.remove('active');
+    if(t.getAttribute('href')==='#'+current)t.classList.add('active');
+  });
+});
+// Animate on scroll
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.style.opacity='1';e.target.style.transform='translateY(0)';}});
+},{threshold:0.1});
+document.querySelectorAll('.leader-card,.value-card,.tl-item,.vm-card').forEach(el=>{
+  el.style.opacity='0';el.style.transform='translateY(20px)';
+  el.style.transition='opacity .5s ease, transform .5s ease';obs.observe(el);
+});
+</script>
+</body>
+</html>

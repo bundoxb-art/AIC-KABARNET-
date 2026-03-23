@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prayer Requests — AIC Kabarnet Town Church</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800;900&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, serverTimestamp, query, orderBy }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { getAuth, onAuthStateChanged }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+  // 🔧 REPLACE with your Firebase config
+  const firebaseConfig = {
+    apiKey:            "AIzaSyCCgdLBBo_mzemQ7fdF6QH3lLUX5S6pX5s",
+    authDomain:        "aic-kabarnet.firebaseapp.com",
+    projectId:         "aic-kabarnet",
+    storageBucket:     "aic-kabarnet.firebasestorage.app",
+    messagingSenderId: "424755060378",
+    appId:             "1:424755060378:web:3b9f6a4cccdc57444e4923",
+    measurementId:     "G-QSYXZ0VP6F"
+  };
+
+  const app  = initializeApp(firebaseConfig);
+  const db   = getFirestore(app);
+  const auth = getAuth(app);
+
+  let isAdmin = false;
+
+  onAuthStateChanged(auth, user => {
+    isAdmin = !!user;
+    if (isAdmin) {
+      document.getElementById('adminBadge').style.display = 'flex';
+      document.getElementById('adminPanel').style.display = 'block';
+      loadAdminRequests();
+    }
+  });
+
+  // ── SUBMIT PRAYER REQUEST ────────────────────────────────
+  window.submitPrayer = async () => {
+    const name    = document.getElementById('prName').value.trim();
+    const category= document.getElementById('prCategory').value;
+    const request = document.getElementById('prRequest').value.trim();
+    const isAnon  = document.getElementById('prAnon').checked;
+    const btn     = document.getElementById('submitBtn');
+
+    if (!request) { showMsg('prMsg', 'Please write your prayer request.', 'error'); return; }
+
+    btn.textContent = 'Submitting…'; btn.disabled = true;
+
+    try {
+      await addDoc(collection(db, 'prayerRequests'), {
+        name:     isAnon ? 'Anonymous' : (name || 'Anonymous'),
+        category, request,
+        status:   'new',
+        isAnon,
+        createdAt: serverTimestamp()
+      });
+      showMsg('prMsg', '🙏 Your prayer request has been submitted. Our team will pray for you!', 'success');
+      document.getElementById('prName').value    = '';
+      document.getElementById('prRequest').value = '';
+      document.getElementById('prAnon').checked  = false;
+      if (isAdmin) loadAdminRequests();
+    } catch(e) {
+      showMsg('prMsg', '❌ Error submitting. Please try again.', 'error');
+    }
+    btn.textContent = 'Submit Prayer Request 🙏'; btn.disabled = false;
+  };
+
+  // ── ADMIN: LOAD REQUESTS ─────────────────────────────────
+  window.loadAdminRequests = async () => {
+    const list = document.getElementById('adminList');
+    list.innerHTML = '<div class="loading">Loading…</div>';
+    try {
+      const q    = query(collection(db, 'prayerRequests'), orderBy('createdAt', 'desc'));
+      const snap = await getDocs(q);
+      const items = [];
+      snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+
+      document.getElementById('countNew').textContent     = items.filter(i => i.status === 'new').length;
+      document.getElementById('countPrayed').textContent  = items.filter(i => i.status === 'prayed').length;
+      document.getElementById('countTotal2').textContent  = items.length;
+
+      if (items.length === 0) { list.innerHTML = '<div class="empty">No prayer requests yet.</div>'; return; }
+
+      list.innerHTML = items.map(item => `
+        <div class="pr-row status-${item.status}" id="pr-${item.id}">
+          <div class="pr-header">
+            <div class="pr-name">🙏 ${item.name}</div>
+            <div class="pr-meta">
+              <span class="pr-cat cat-${item.category}">${catName(item.category)}</span>
+              <span class="pr-status st-${item.status}">${item.status === 'new' ? '🔔 New' : item.status === 'prayed' ? '✅ Prayed' : '📁 Archived'}</span>
+            </div>
+          </div>
+          <div class="pr-text">"${item.request}"</div>
+          <div class="pr-actions">
+            ${item.status !== 'prayed'   ? `<button class="btn-prayed"   onclick="markStatus('${item.id}','prayed')">✅ Mark Prayed</button>` : ''}
+            ${item.status !== 'archived' ? `<button class="btn-archive"  onclick="markStatus('${item.id}','archived')">📁 Archive</button>` : ''}
+            <button class="btn-del" onclick="deletePrayer('${item.id}')">🗑️ Delete</button>
+          </div>
+        </div>
+      `).join('');
+    } catch(e) {
+      list.innerHTML = '<div class="error-msg">⚠️ Could not load. Check Firebase config.</div>';
+    }
+  };
+
+  window.markStatus = async (id, status) => {
+    try { await updateDoc(doc(db, 'prayerRequests', id), { status }); loadAdminRequests(); }
+    catch(e) { alert('Error updating status.'); }
+  };
+
+  window.deletePrayer = async (id) => {
+    if (!confirm('Delete this prayer request?')) return;
+    try { await deleteDoc(doc(db, 'prayerRequests', id)); loadAdminRequests(); }
+    catch(e) { alert('Error deleting.'); }
+  };
+
+  function catName(c) {
+    const n = { health:'Health', family:'Family', financial:'Financial', spiritual:'Spiritual', thanksgiving:'Thanksgiving', other:'Other' };
+    return n[c] || c;
+  }
+  function showMsg(id, msg, type) {
+    const el = document.getElementById(id);
+    el.textContent = msg; el.className = 'form-msg ' + type; el.style.display = 'block';
+    setTimeout(() => el.style.display='none', 5000);
+  }
+</script>
+
+<style>
+:root{--forest:#1a3d2b;--green:#2a6041;--leaf:#3d8c5a;--gold:#c9922a;--amber:#e8a838;--cream:#f9f4ec;--text:#1c1c1c;--muted:#6b7280;--border:#e5e7eb;--red:#c0392b;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Nunito',sans-serif;background:var(--cream);color:var(--text);}
+nav{background:var(--forest);padding:0 6%;height:64px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 12px rgba(0,0,0,.2);}
+.nav-logo{display:flex;align-items:center;gap:12px;text-decoration:none;}
+.logo-circle{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--amber));display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:17px;font-weight:800;color:var(--forest);}
+.logo-text .bold{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:white;}
+.logo-text .sub{font-size:11px;color:var(--amber);letter-spacing:1px;}
+nav a:not(.nav-logo){color:rgba(255,255,255,.8);text-decoration:none;font-size:.9rem;padding:7px 14px;border-radius:6px;transition:all .2s;}
+nav a:not(.nav-logo):hover{color:var(--amber);}
+#adminBadge{display:none;align-items:center;gap:6px;background:rgba(201,146,42,.25);border:1px solid var(--amber);color:var(--amber);padding:5px 14px;border-radius:50px;font-size:.82rem;font-weight:700;}
+
+.page-hero{background:linear-gradient(135deg,#2d1b5e 0%,#4a2a8a 50%,#6a3da8 100%);padding:64px 6% 50px;text-align:center;}
+.page-hero h1{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,3rem);font-weight:900;color:white;margin-bottom:12px;}
+.page-hero p{color:rgba(255,255,255,.75);font-size:1.05rem;max-width:520px;margin:0 auto;line-height:1.7;}
+
+.content{max-width:900px;margin:0 auto;padding:48px 24px 80px;}
+.panel{background:white;border-radius:20px;padding:36px;box-shadow:0 1px 4px rgba(0,0,0,.06);border:1px solid var(--border);margin-bottom:28px;}
+.panel-title{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:800;color:var(--forest);margin-bottom:24px;padding-bottom:14px;border-bottom:2px solid var(--cream);}
+.field{margin-bottom:16px;}
+.field label{display:block;font-size:.82rem;font-weight:700;color:var(--muted);margin-bottom:6px;letter-spacing:.4px;}
+.field input,.field select,.field textarea{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:10px;font-family:'Nunito',sans-serif;font-size:.95rem;outline:none;transition:border .2s;}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#6b21a8;}
+.field textarea{height:120px;resize:vertical;}
+.checkbox-row{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+.checkbox-row input[type=checkbox]{width:18px;height:18px;accent-color:#6b21a8;cursor:pointer;}
+.checkbox-row label{font-size:.9rem;color:var(--muted);cursor:pointer;}
+.form-msg{display:none;padding:12px 16px;border-radius:10px;font-size:.9rem;font-weight:600;margin-bottom:16px;}
+.form-msg.success{background:#f5f3ff;border:1px solid #c4b5fd;color:#5b21b6;}
+.form-msg.error{background:#fef2f2;border:1px solid #fecaca;color:#dc2626;}
+.submit-btn{width:100%;padding:14px;border:none;border-radius:10px;background:linear-gradient(135deg,#2d1b5e,#6a3da8);color:white;font-family:'Nunito',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:opacity .2s;}
+.submit-btn:hover{opacity:.88;}
+.submit-btn:disabled{opacity:.6;cursor:not-allowed;}
+
+/* Admin section */
+#adminPanel{display:none;}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px;}
+.stat-mini{background:var(--cream);border-radius:12px;padding:18px;text-align:center;}
+.stat-mini .num{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:900;}
+.stat-mini .lbl{font-size:.78rem;color:var(--muted);margin-top:3px;}
+
+.pr-row{border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:12px;background:#fafafa;transition:all .2s;}
+.pr-row:hover{border-color:#c4b5fd;background:white;box-shadow:0 4px 16px rgba(107,33,168,.08);}
+.pr-row.status-prayed{opacity:.7;}
+.pr-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px;}
+.pr-name{font-weight:700;font-size:.97rem;}
+.pr-meta{display:flex;gap:8px;align-items:center;}
+.pr-cat{padding:3px 10px;border-radius:50px;font-size:.72rem;font-weight:700;background:#f3f4f6;color:var(--muted);}
+.pr-status{padding:3px 10px;border-radius:50px;font-size:.72rem;font-weight:700;}
+.st-new{background:#f5f3ff;color:#5b21b6;}
+.st-prayed{background:#f0fdf4;color:#166534;}
+.st-archived{background:#f3f4f6;color:var(--muted);}
+.pr-text{font-size:.93rem;color:var(--muted);line-height:1.7;font-style:italic;margin-bottom:14px;}
+.pr-actions{display:flex;gap:8px;flex-wrap:wrap;}
+.btn-prayed{padding:5px 14px;border:1.5px solid #86efac;border-radius:7px;background:white;color:#166534;font-family:'Nunito',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .2s;}
+.btn-prayed:hover{background:#166534;color:white;}
+.btn-archive{padding:5px 14px;border:1.5px solid var(--border);border-radius:7px;background:white;color:var(--muted);font-family:'Nunito',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .2s;}
+.btn-archive:hover{background:var(--muted);color:white;}
+.btn-del{padding:5px 14px;border:1.5px solid #fecaca;border-radius:7px;background:white;color:var(--red);font-family:'Nunito',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .2s;}
+.btn-del:hover{background:var(--red);color:white;}
+.loading,.empty,.error-msg{text-align:center;padding:32px;color:var(--muted);}
+.error-msg{color:var(--red);}
+footer{background:var(--forest);color:rgba(255,255,255,.65);text-align:center;padding:24px;font-size:.88rem;}
+footer a{color:var(--amber);text-decoration:none;}
+@media(max-width:600px){.stats-row{grid-template-columns:1fr 1fr;}.pr-header{flex-direction:column;align-items:flex-start;}}
+</style>
+</head>
+<body>
+<nav>
+  <a class="nav-logo" href="index.html">
+    <div class="logo-circle">AIC</div>
+    <div class="logo-text"><div class="bold">AIC Kabarnet Town Church</div><div class="sub">Africa Inland Church Kenya</div></div>
+  </a>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+    <div id="adminBadge" style="display:none;align-items:center;gap:6px;background:rgba(201,146,42,.25);border:1px solid #e8a838;color:#e8a838;padding:5px 14px;border-radius:50px;font-size:.82rem;font-weight:700;">🔐 Admin</div>
+    <a href="index.html">🏠 Home</a>
+    <a href="events.html">Events</a>
+    <a href="register.html">Join Us</a>
+    <a href="contact.html">Contact</a>
+    <a href="admin.html" style="background:rgba(201,146,42,.2);border:1px solid rgba(201,146,42,.4);color:#e8a838 !important;border-radius:6px;">Admin</a>
+  </div>
+</nav>
+
+<div class="page-hero">
+  <h1>🙏 Prayer Requests</h1>
+  <p>Share your prayer needs with us. Our pastoral team will pray for you faithfully and in confidence.</p>
+</div>
+
+<div class="content">
+
+  <!-- SUBMIT FORM -->
+  <div class="panel">
+    <div class="panel-title">📝 Submit a Prayer Request</div>
+    <div class="form-msg" id="prMsg"></div>
+    <div class="field">
+      <label>YOUR NAME (Optional)</label>
+      <input type="text" id="prName" placeholder="Leave blank to stay anonymous">
+    </div>
+    <div class="field">
+      <label>PRAYER CATEGORY</label>
+      <select id="prCategory">
+        <option value="health">🏥 Health & Healing</option>
+        <option value="family">👨‍👩‍👧 Family & Relationships</option>
+        <option value="financial">💼 Financial / Provision</option>
+        <option value="spiritual">✝️ Spiritual Growth</option>
+        <option value="thanksgiving">🙌 Thanksgiving</option>
+        <option value="other">📌 Other</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>YOUR PRAYER REQUEST <span style="color:red">*</span></label>
+      <textarea id="prRequest" placeholder="Share what's on your heart. This is kept confidential by our pastoral team…"></textarea>
+    </div>
+    <div class="checkbox-row">
+      <input type="checkbox" id="prAnon">
+      <label for="prAnon">Submit anonymously — don't show my name to the pastor</label>
+    </div>
+    <button class="submit-btn" id="submitBtn" onclick="submitPrayer()">Submit Prayer Request 🙏</button>
+  </div>
+
+  <!-- ADMIN PANEL -->
+  <div id="adminPanel">
+    <div class="panel">
+      <div class="panel-title">🔐 Admin — All Prayer Requests</div>
+      <div class="stats-row">
+        <div class="stat-mini"><div class="num" style="color:#5b21b6" id="countNew">—</div><div class="lbl">New Requests</div></div>
+        <div class="stat-mini"><div class="num" style="color:#166534" id="countPrayed">—</div><div class="lbl">Prayed For</div></div>
+        <div class="stat-mini"><div class="num" style="color:var(--gold)" id="countTotal2">—</div><div class="lbl">Total</div></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-bottom:16px;">
+        <button onclick="loadAdminRequests()" style="padding:8px 16px;border:1.5px solid var(--border);border-radius:8px;background:white;font-family:'Nunito',sans-serif;font-size:.88rem;font-weight:600;cursor:pointer;color:var(--muted);">🔄 Refresh</button>
+      </div>
+      <div id="adminList"><div class="loading">Loading…</div></div>
+    </div>
+  </div>
+
+</div>
+
+<footer>© 2026 AIC Kabarnet Town Church © 2026 AIC Kabarnet Town Church · <a href="admin.html">Admin Panel</a>nbsp;·© 2026 AIC Kabarnet Town Church · <a href="admin.html">Admin Panel</a>nbsp; <a href="index.html">Home</a> © 2026 AIC Kabarnet Town Church · <a href="admin.html">Admin Panel</a>nbsp;·© 2026 AIC Kabarnet Town Church · <a href="admin.html">Admin Panel</a>nbsp; <a href="events.html">Events</a> © 2026 AIC Kabarnet Town Church · <a href="admin.html">Admin Panel</a>nbsp;·© 2026 AIC Kabarnet Town Church · <a href="admin.html">Admin Panel</a>nbsp; <a href="prayer.html">Prayer</a> © 2026 AIC Kabarnet Town Church · <a href="admin.html">Admin Panel</a>nbsp;·© 2026 AIC Kabarnet Town Church · <a href="admin.html">Admin Panel</a>nbsp; <a href="register.html">Join Us</a> © 2026 AIC Kabarnet Town Church · <a href="admin.html">Admin Panel</a>nbsp;·© 2026 AIC Kabarnet Town Church · <a href="admin.html">Admin Panel</a>nbsp; <a href="contact.html">Contact</a> © 2026 AIC Kabarnet Town Church · <a href="admin.html">Admin Panel</a>nbsp;·© 2026 AIC Kabarnet Town Church · <a href="admin.html">Admin Panel</a>nbsp; <a href="admin.html">Admin</a></footer>
+</body>
+</html>

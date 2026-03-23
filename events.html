@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Events — AIC Kabarnet Town Church</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800;900&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- ✅ FIREBASE SDK — same config as admin.html -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, collection, getDocs, query, orderBy }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  // 🔧 Use the SAME config as your admin.html
+  const firebaseConfig = {
+    apiKey:            "AIzaSyCCgdLBBo_mzemQ7fdF6QH3lLUX5S6pX5s",
+    authDomain:        "aic-kabarnet.firebaseapp.com",
+    projectId:         "aic-kabarnet",
+    storageBucket:     "aic-kabarnet.firebasestorage.app",
+    messagingSenderId: "424755060378",
+    appId:             "1:424755060378:web:3b9f6a4cccdc57444e4923",
+    measurementId:     "G-QSYXZ0VP6F"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db  = getFirestore(app);
+
+  async function loadPublicEvents() {
+    const grid = document.getElementById('eventsGrid');
+    const empty= document.getElementById('emptyState');
+    grid.innerHTML = '<div class="loading-pulse"><div></div><div></div><div></div></div>';
+
+    try {
+      const q    = query(collection(db, 'events'), orderBy('date', 'asc'));
+      const snap = await getDocs(q);
+      const all  = [];
+      snap.forEach(d => all.push({ id: d.id, ...d.data() }));
+
+      const today    = new Date().toISOString().split('T')[0];
+      const upcoming = all.filter(e => e.date >= today);
+      const past     = all.filter(e => e.date <  today);
+
+      document.getElementById('countUpcoming').textContent = upcoming.length;
+      document.getElementById('countTotal').textContent    = all.length;
+
+      if (all.length === 0) {
+        grid.innerHTML = '';
+        empty.style.display = 'flex';
+        return;
+      }
+
+      const renderCards = (events) => events.map(ev => `
+        <div class="ev-card ${ev.date < today ? 'past' : ''}">
+          <div class="ev-card-top cat-${ev.category || 'general'}">
+            <span class="ev-cat-label">${categoryIcon(ev.category)} ${categoryName(ev.category)}</span>
+            ${ev.date < today ? '<span class="past-badge">Past</span>' : '<span class="upcoming-badge">Upcoming</span>'}
+          </div>
+          <div class="ev-card-body">
+            <div class="ev-date-block">
+              <div class="ev-day">${getDay(ev.date)}</div>
+              <div class="ev-month">${getMonth(ev.date)}</div>
+            </div>
+            <div class="ev-details">
+              <h3>${ev.title}</h3>
+              <div class="ev-meta-row">
+                🕐 ${ev.time ? formatTime(ev.time) : 'See bulletin'}
+                &nbsp;·&nbsp;
+                📍 ${ev.location}
+              </div>
+              <p class="ev-description">${ev.desc}</p>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      let html = '';
+      if (upcoming.length > 0) {
+        html += `<div class="section-label">🔔 Upcoming Events (${upcoming.length})</div>`;
+        html += renderCards(upcoming);
+      }
+      if (past.length > 0) {
+        html += `<div class="section-label past-label">📁 Past Events (${past.length})</div>`;
+        html += renderCards(past);
+      }
+      grid.innerHTML = html;
+
+    } catch(e) {
+      grid.innerHTML = `<div class="error-state">⚠️ Could not load events. Check your Firebase config.</div>`;
+    }
+  }
+
+  function categoryIcon(cat) {
+    const icons = { worship:'⛪', youth:'🎤', outreach:'🌍', prayer:'🙏', meeting:'📋', conference:'🎓', general:'📌' };
+    return icons[cat] || '📌';
+  }
+  function categoryName(cat) {
+    const names = { worship:'Worship', youth:'Youth', outreach:'Outreach', prayer:'Prayer', meeting:'Meeting', conference:'Conference', general:'General' };
+    return names[cat] || 'General';
+  }
+  function getDay(d)   { return d ? new Date(d+'T00:00:00').getDate() : ''; }
+  function getMonth(d) { return d ? new Date(d+'T00:00:00').toLocaleDateString('en-KE',{month:'short',year:'numeric'}) : ''; }
+  function formatTime(t) {
+    if (!t) return '';
+    const [h,m] = t.split(':');
+    const hr = parseInt(h); const ampm = hr >= 12 ? 'PM' : 'AM';
+    return `${hr%12||12}:${m} ${ampm}`;
+  }
+
+  window.addEventListener('DOMContentLoaded', loadPublicEvents);
+  window.refreshEvents = loadPublicEvents;
+</script>
+
+<style>
+:root {
+  --forest:#1a3d2b; --green:#2a6041; --leaf:#3d8c5a;
+  --gold:#c9922a;   --amber:#e8a838; --cream:#f9f4ec;
+  --text:#1c1c1c;   --muted:#6b7280; --border:#e5e7eb;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Nunito',sans-serif; background:var(--cream); color:var(--text); }
+
+/* NAV */
+nav {
+  background:var(--forest); padding:0 6%; height:64px;
+  display:flex; align-items:center; justify-content:space-between;
+  box-shadow:0 2px 12px rgba(0,0,0,.2);
+}
+.nav-logo { display:flex; align-items:center; gap:12px; text-decoration:none; }
+.logo-circle {
+  width:42px; height:42px; border-radius:50%;
+  background:linear-gradient(135deg,var(--gold),var(--amber));
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Playfair Display',serif; font-size:17px; font-weight:800; color:var(--forest);
+}
+.logo-text .bold { font-family:'Playfair Display',serif; font-size:15px; font-weight:700; color:white; }
+.logo-text .sub  { font-size:11px; color:var(--amber); letter-spacing:1px; }
+nav a:not(.nav-logo) {
+  color:rgba(255,255,255,.8); text-decoration:none; font-size:.9rem;
+  padding:7px 14px; border-radius:6px; transition:all .2s;
+}
+nav a:not(.nav-logo):hover { color:var(--amber); }
+
+/* HERO */
+.page-hero {
+  background:linear-gradient(135deg,var(--forest) 0%,var(--green) 100%);
+  padding:64px 6% 50px; text-align:center;
+}
+.page-hero h1 {
+  font-family:'Playfair Display',serif; font-size:clamp(2rem,5vw,3.2rem);
+  font-weight:900; color:white; margin-bottom:12px;
+}
+.page-hero p { color:rgba(255,255,255,.75); font-size:1.05rem; max-width:520px; margin:0 auto 28px; line-height:1.7; }
+.hero-stats { display:flex; gap:40px; justify-content:center; flex-wrap:wrap; }
+.hero-stat .num   { font-family:'Playfair Display',serif; font-size:2.2rem; font-weight:900; color:var(--amber); }
+.hero-stat .label { font-size:.82rem; color:rgba(255,255,255,.65); margin-top:2px; }
+
+/* CONTENT */
+.content { max-width:900px; margin:0 auto; padding:48px 24px 80px; }
+
+.filter-bar {
+  display:flex; gap:10px; flex-wrap:wrap; margin-bottom:32px;
+}
+.filter-btn {
+  padding:8px 18px; border-radius:50px; font-family:'Nunito',sans-serif;
+  font-size:.88rem; font-weight:700; cursor:pointer; transition:all .2s;
+  border:1.5px solid var(--border); background:white; color:var(--muted);
+}
+.filter-btn.active, .filter-btn:hover { background:var(--forest); color:white; border-color:var(--forest); }
+
+.section-label {
+  font-size:.82rem; font-weight:800; letter-spacing:1.5px;
+  text-transform:uppercase; color:var(--green); margin:28px 0 14px;
+  padding-bottom:8px; border-bottom:2px solid rgba(42,96,65,.15);
+}
+.past-label { color:var(--muted); }
+
+/* Event Card */
+.ev-card {
+  background:white; border-radius:18px; overflow:hidden;
+  border:1px solid var(--border); margin-bottom:16px;
+  box-shadow:0 1px 4px rgba(0,0,0,.04);
+  transition:all .25s; animation:fadeUp .3s ease both;
+}
+@keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+.ev-card:hover { transform:translateY(-3px); box-shadow:0 10px 30px rgba(0,0,0,.08); border-color:var(--leaf); }
+.ev-card.past  { opacity:.65; }
+.ev-card.past:hover { opacity:1; }
+
+.ev-card-top {
+  padding:10px 20px; display:flex; align-items:center; justify-content:space-between;
+  font-size:.8rem; font-weight:700;
+}
+.cat-worship    { background:#e8f5ee; color:#1a5c35; }
+.cat-youth      { background:#eff6ff; color:#1d4ed8; }
+.cat-outreach   { background:#fef6e4; color:#8a5c1a; }
+.cat-prayer     { background:#faf5ff; color:#6b21a8; }
+.cat-meeting    { background:#f0fdf4; color:#166534; }
+.cat-conference { background:#fff7ed; color:#9a3412; }
+.cat-general    { background:#f3f4f6; color:#374151; }
+
+.upcoming-badge { background:var(--green); color:white; padding:3px 10px; border-radius:50px; font-size:.72rem; }
+.past-badge     { background:var(--muted); color:white; padding:3px 10px; border-radius:50px; font-size:.72rem; }
+
+.ev-card-body { display:flex; gap:20px; padding:20px; align-items:flex-start; }
+.ev-date-block {
+  min-width:64px; background:var(--cream); border-radius:12px;
+  text-align:center; padding:12px 8px; flex-shrink:0;
+  border:1px solid var(--border);
+}
+.ev-day   { font-family:'Playfair Display',serif; font-size:2rem; font-weight:900; color:var(--forest); line-height:1; }
+.ev-month { font-size:.72rem; color:var(--muted); font-weight:700; letter-spacing:.5px; margin-top:3px; }
+.ev-details { flex:1; }
+.ev-details h3 { font-family:'Playfair Display',serif; font-size:1.15rem; font-weight:800; margin-bottom:8px; color:var(--forest); }
+.ev-meta-row   { font-size:.84rem; color:var(--muted); margin-bottom:8px; }
+.ev-description{ font-size:.9rem; color:var(--muted); line-height:1.7; }
+
+/* States */
+.loading-pulse { display:flex; gap:16px; padding:20px; }
+.loading-pulse div {
+  flex:1; height:100px; border-radius:14px;
+  background:linear-gradient(90deg,#f0f0f0 25%,#e0e0e0 50%,#f0f0f0 75%);
+  background-size:200% 100%;
+  animation:shimmer 1.4s infinite;
+}
+@keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+.error-state { text-align:center; padding:48px; color:#dc2626; font-size:.97rem; }
+#emptyState {
+  display:none; flex-direction:column; align-items:center;
+  padding:64px 24px; text-align:center;
+}
+#emptyState .icon { font-size:3.5rem; margin-bottom:16px; }
+#emptyState h3    { font-family:'Playfair Display',serif; font-size:1.4rem; margin-bottom:10px; }
+#emptyState p     { color:var(--muted); max-width:340px; line-height:1.7; }
+
+/* Footer */
+footer {
+  background:var(--forest); color:rgba(255,255,255,.65);
+  text-align:center; padding:24px; font-size:.88rem;
+}
+footer a { color:var(--amber); text-decoration:none; }
+
+@media(max-width:600px) {
+  .ev-card-body  { flex-direction:column; }
+  .ev-date-block { display:flex; gap:8px; align-items:center; min-width:auto; padding:10px 14px; }
+  .ev-day { font-size:1.4rem; }
+  .hero-stats { gap:24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="index.html">
+    <div class="logo-circle">AIC</div>
+    <div class="logo-text">
+      <div class="bold">AIC Kabarnet Town Church</div>
+      <div class="sub">Africa Inland Church Kenya</div>
+    </div>
+  </a>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+    <a href="index.html">🏠 Home</a>
+    <a href="prayer.html">🙏 Prayer</a>
+    <a href="register.html">Join Us</a>
+    <a href="contact.html">Contact</a>
+    <a href="admin.html" style="background:rgba(201,146,42,.2);border:1px solid rgba(201,146,42,.4);color:#e8a838 !important;border-radius:6px;">Admin</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="page-hero">
+  <h1>📅 Church Events</h1>
+  <p>Stay connected with what's happening at AIC Kabarnet Town Church. All are welcome!</p>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="num" id="countUpcoming">—</div>
+      <div class="label">Upcoming Events</div>
+    </div>
+    <div class="hero-stat">
+      <div class="num" id="countTotal">—</div>
+      <div class="label">Total Events</div>
+    </div>
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="setFilter('all',this)">All Events</button>
+    <button class="filter-btn" onclick="setFilter('worship',this)">⛪ Worship</button>
+    <button class="filter-btn" onclick="setFilter('youth',this)">🎤 Youth</button>
+    <button class="filter-btn" onclick="setFilter('outreach',this)">🌍 Outreach</button>
+    <button class="filter-btn" onclick="setFilter('prayer',this)">🙏 Prayer</button>
+    <button class="filter-btn" onclick="setFilter('conference',this)">🎓 Conference</button>
+  </div>
+
+  <div id="eventsGrid"></div>
+  <div id="emptyState">
+    <div class="icon">📅</div>
+    <h3>No Events Yet</h3>
+    <p>Check back soon! Our admin team will be posting upcoming church events here.</p>
+  </div>
+</div>
+
+<footer>
+  © 2026 AIC Kabarnet Town Church · Africa Inland Church Kenya ·
+  <a href="admin.html">Admin Panel</a>
+</footer>
+
+<script>
+function setFilter(cat, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const cards = document.querySelectorAll('.ev-card');
+  cards.forEach(card => {
+    if (cat === 'all') { card.style.display = ''; return; }
+    card.style.display = card.querySelector('.ev-card-top').classList.contains('cat-'+cat) ? '' : 'none';
+  });
+  // Also hide section labels if empty
+  document.querySelectorAll('.section-label').forEach(label => {
+    let next = label.nextElementSibling;
+    let hasVisible = false;
+    while (next && !next.classList.contains('section-label')) {
+      if (next.style.display !== 'none') hasVisible = true;
+      next = next.nextElementSibling;
+    }
+    label.style.display = hasVisible ? '' : 'none';
+  });
+}
+</script>
+</body>
+</html>

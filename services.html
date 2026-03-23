@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Services — AIC Kabarnet Town Church</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --forest:#1a3d2b;--green:#2a6041;--leaf:#3d8c5a;
+  --gold:#c9922a;--amber:#e8a838;--cream:#f9f4ec;
+  --warm:#f3ead8;--text:#1c1c1c;--muted:#5a5a5a;
+  --border:#e5e7eb;--white:#ffffff;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Nunito',sans-serif;color:var(--text);background:var(--white);overflow-x:hidden;}
+
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  background:rgba(26,61,43,0.97);backdrop-filter:blur(10px);
+  padding:0 5%;display:flex;align-items:center;justify-content:space-between;
+  height:70px;box-shadow:0 2px 20px rgba(0,0,0,0.3);
+}
+.nav-logo{display:flex;align-items:center;gap:14px;text-decoration:none;}
+.logo-circle{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--amber));display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:20px;font-weight:900;color:var(--forest);flex-shrink:0;box-shadow:0 0 0 3px rgba(201,146,42,0.3);}
+.logo-text{color:var(--white);}
+.logo-text .bold{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;display:block;}
+.logo-text .sub{font-size:11px;color:var(--amber);letter-spacing:1.5px;text-transform:uppercase;display:block;}
+.nav-links{display:flex;gap:6px;align-items:center;}
+.nav-links a{color:rgba(255,255,255,0.85);text-decoration:none;padding:7px 14px;border-radius:6px;font-size:14px;font-weight:500;transition:all .2s;}
+.nav-links a:hover{background:rgba(255,255,255,0.12);color:var(--amber);}
+.nav-links a.active{background:rgba(201,146,42,0.25);color:var(--amber);}
+.nav-cta{background:var(--gold)!important;color:var(--forest)!important;font-weight:700!important;}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;}
+.hamburger span{width:24px;height:2px;background:white;border-radius:2px;}
+
+/* HERO */
+.page-hero{
+  margin-top:70px;
+  background:
+    linear-gradient(160deg,rgba(26,61,43,0.92) 0%,rgba(42,96,65,0.78) 55%,rgba(201,146,42,0.2) 100%),
+    url('https://images.unsplash.com/photo-1547525977-29c95a7e99e9?w=1600&q=80') center/cover;
+  padding:90px 8% 80px;
+}
+.hero-content{max-width:700px;}
+.breadcrumb{display:flex;align-items:center;gap:8px;margin-bottom:20px;}
+.breadcrumb a{color:rgba(255,255,255,0.6);text-decoration:none;font-size:13px;}
+.breadcrumb span{color:var(--amber);font-size:13px;}
+.breadcrumb .sep{color:rgba(255,255,255,0.3);font-size:13px;}
+.page-hero h1{font-family:'Playfair Display',serif;font-size:clamp(2.5rem,6vw,4.5rem);font-weight:900;color:white;line-height:1.05;margin-bottom:18px;animation:fadeUp .6s ease both;}
+.page-hero h1 em{color:var(--amber);font-style:normal;}
+.page-hero p{font-size:1.1rem;color:rgba(255,255,255,0.82);line-height:1.75;max-width:560px;animation:fadeUp .6s .15s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+.section-tabs{display:flex;gap:0;padding:0 8%;background:white;border-bottom:2px solid var(--border);position:sticky;top:70px;z-index:100;overflow-x:auto;}
+.tab-link{padding:18px 24px;text-decoration:none;color:var(--muted);font-weight:600;font-size:.92rem;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;transition:all .2s;}
+.tab-link:hover{color:var(--green);}
+.tab-link.active{color:var(--forest);border-bottom-color:var(--gold);}
+
+.section{padding:80px 8%;}
+.section-alt{background:var(--cream);}
+.section-dark{background:var(--forest);color:white;}
+.sec-tag{display:inline-block;background:rgba(42,96,65,0.1);color:var(--green);padding:5px 16px;border-radius:50px;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;}
+.section-dark .sec-tag{background:rgba(201,146,42,0.2);color:var(--amber);}
+.sec-head{margin-bottom:54px;}
+.sec-head.center{text-align:center;}
+.sec-head.center .accent-line{margin:14px auto 0;}
+.sec-head h2{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,4vw,2.8rem);font-weight:800;line-height:1.2;}
+.sec-head p{font-size:1.02rem;color:var(--muted);line-height:1.8;margin-top:12px;max-width:600px;}
+.section-dark .sec-head p{color:rgba(255,255,255,0.7);}
+.accent-line{width:50px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--gold),var(--amber));margin-top:14px;}
+
+/* SERVICE TIME CARDS */
+.service-main-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:28px;}
+.service-card{
+  background:white;border-radius:22px;overflow:hidden;
+  border:1px solid var(--border);box-shadow:0 2px 12px rgba(0,0,0,0.06);
+  transition:all .3s;
+}
+.service-card:hover{transform:translateY(-6px);box-shadow:0 20px 45px rgba(42,96,65,0.14);border-color:var(--leaf);}
+.sc-header{
+  padding:28px 28px 0;
+  display:flex;align-items:center;gap:16px;
+}
+.sc-icon{
+  width:58px;height:58px;border-radius:16px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:26px;flex-shrink:0;
+}
+.sc-header h3{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:800;color:var(--forest);}
+.sc-header .sc-day{font-size:.82rem;color:var(--muted);margin-top:3px;}
+.sc-body{padding:20px 28px 28px;}
+.sc-divider{height:1px;background:var(--border);margin:16px 0;}
+.time-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 0;border-bottom:1px dashed var(--border);
+}
+.time-row:last-child{border:none;}
+.tr-left .tr-name{font-weight:600;font-size:.93rem;color:var(--text);}
+.tr-left .tr-lang{font-size:.78rem;color:var(--muted);margin-top:1px;}
+.tr-time{
+  background:var(--cream);border-radius:8px;
+  padding:5px 12px;font-size:.88rem;font-weight:700;color:var(--forest);
+  white-space:nowrap;
+}
+.sc-note{
+  background:var(--cream);border-radius:10px;padding:12px 14px;
+  font-size:.84rem;color:var(--muted);margin-top:14px;line-height:1.65;
+  display:flex;gap:8px;align-items:flex-start;
+}
+
+/* LOCATION MAP CARD */
+.location-card{
+  background:var(--forest);border-radius:22px;padding:36px;color:white;
+  display:flex;flex-direction:column;gap:16px;
+  box-shadow:0 2px 12px rgba(0,0,0,0.1);
+}
+.location-card h3{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:800;margin-bottom:4px;}
+.loc-item{display:flex;gap:12px;align-items:flex-start;}
+.loc-icon{width:36px;height:36px;border-radius:8px;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.loc-detail{font-size:.88rem;color:rgba(255,255,255,0.7);line-height:1.65;}
+.loc-value{font-weight:600;color:white;font-size:.93rem;}
+.map-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  background:linear-gradient(135deg,var(--gold),var(--amber));
+  color:var(--forest);padding:12px 22px;border-radius:10px;
+  text-decoration:none;font-weight:700;font-size:.92rem;
+  margin-top:8px;transition:opacity .2s;align-self:flex-start;
+}
+.map-btn:hover{opacity:.88;}
+
+/* WHAT TO EXPECT */
+.expect-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;}
+.expect-card{
+  background:white;border-radius:18px;padding:30px 24px;
+  border:1px solid var(--border);text-align:center;
+  transition:all .25s;
+}
+.expect-card:hover{transform:translateY(-5px);box-shadow:0 12px 32px rgba(42,96,65,0.1);border-color:var(--leaf);}
+.expect-icon{font-size:2.8rem;margin-bottom:16px;display:block;}
+.expect-card h3{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:800;color:var(--forest);margin-bottom:10px;}
+.expect-card p{font-size:.88rem;color:var(--muted);line-height:1.7;}
+
+/* FAQ */
+.faq-list{max-width:780px;margin:0 auto;}
+.faq-item{
+  border:1px solid var(--border);border-radius:14px;
+  margin-bottom:12px;overflow:hidden;
+  transition:all .2s;
+}
+.faq-item.open{border-color:var(--leaf);box-shadow:0 4px 14px rgba(42,96,65,0.08);}
+.faq-q{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:20px 24px;cursor:pointer;font-weight:700;font-size:.97rem;
+  background:white;transition:background .2s;
+}
+.faq-q:hover{background:var(--cream);}
+.faq-q .arrow{color:var(--green);font-size:1.2rem;transition:transform .3s;}
+.faq-item.open .faq-q .arrow{transform:rotate(180deg);}
+.faq-a{
+  display:none;padding:0 24px 20px;
+  color:var(--muted);font-size:.93rem;line-height:1.8;
+}
+.faq-item.open .faq-a{display:block;}
+
+/* ONLINE BANNER */
+.online-banner{
+  background:linear-gradient(135deg,#0a3d5e,#1a6a8a);
+  border-radius:20px;padding:48px 40px;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:32px;flex-wrap:wrap;
+}
+.online-banner h3{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:800;color:white;margin-bottom:10px;}
+.online-banner p{color:rgba(255,255,255,0.75);font-size:.97rem;line-height:1.7;}
+.online-btns{display:flex;gap:12px;flex-wrap:wrap;flex-shrink:0;}
+.btn-white{background:white;color:#0a3d5e;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:700;font-size:.93rem;transition:all .2s;}
+.btn-white:hover{background:var(--amber);color:var(--forest);}
+.btn-ghost{border:2px solid rgba(255,255,255,0.4);color:white;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;font-size:.93rem;transition:all .2s;}
+.btn-ghost:hover{border-color:white;background:rgba(255,255,255,0.1);}
+
+/* SACRAMENTS */
+.sacrament-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;}
+.sacrament-card{
+  border-radius:20px;padding:40px;position:relative;overflow:hidden;
+}
+.sacrament-card.baptism{background:var(--forest);color:white;}
+.sacrament-card.communion{background:var(--warm);border:2px solid rgba(201,146,42,0.3);}
+.sacrament-card .big-icon{font-size:5rem;opacity:0.15;position:absolute;top:20px;right:20px;}
+.sacrament-card .s-tag{font-size:.78rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;display:block;}
+.sacrament-card.baptism .s-tag{color:var(--amber);}
+.sacrament-card.communion .s-tag{color:var(--gold);}
+.sacrament-card h3{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:800;margin-bottom:14px;}
+.sacrament-card.baptism h3{color:white;}
+.sacrament-card.communion h3{color:var(--forest);}
+.sacrament-card p{font-size:.95rem;line-height:1.8;margin-bottom:14px;}
+.sacrament-card.baptism p{color:rgba(255,255,255,0.75);}
+.sacrament-card.communion p{color:var(--muted);}
+.sacrament-link{font-weight:700;font-size:.9rem;text-decoration:none;display:inline-flex;align-items:center;gap:5px;}
+.sacrament-card.baptism .sacrament-link{color:var(--amber);}
+.sacrament-card.communion .sacrament-link{color:var(--gold);}
+
+/* SCRIPTURE */
+.scripture-banner{background:linear-gradient(135deg,var(--gold),var(--amber));padding:60px 8%;text-align:center;}
+.scripture-banner blockquote{font-family:'Playfair Display',serif;font-size:clamp(1.3rem,3vw,2rem);font-weight:700;color:var(--forest);line-height:1.5;max-width:750px;margin:0 auto 14px;font-style:italic;}
+.scripture-banner cite{font-size:.95rem;font-weight:800;color:var(--forest);opacity:.7;}
+
+/* CTA */
+.cta-section{background:var(--cream);padding:80px 8%;text-align:center;}
+.cta-section h2{font-family:'Playfair Display',serif;font-size:2.4rem;font-weight:900;color:var(--forest);margin-bottom:16px;}
+.cta-section p{color:var(--muted);font-size:1.05rem;max-width:500px;margin:0 auto 32px;line-height:1.75;}
+.cta-buttons{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+.btn-primary{background:linear-gradient(135deg,var(--gold),var(--amber));color:var(--forest);padding:14px 32px;border-radius:8px;text-decoration:none;font-weight:700;font-size:1rem;box-shadow:0 4px 20px rgba(201,146,42,0.35);transition:all .2s;}
+.btn-primary:hover{transform:translateY(-2px);}
+.btn-outline{border:2px solid var(--forest);color:var(--forest);padding:14px 32px;border-radius:8px;text-decoration:none;font-weight:600;transition:all .2s;}
+.btn-outline:hover{background:var(--forest);color:white;}
+
+footer{background:var(--forest);color:rgba(255,255,255,0.65);text-align:center;padding:24px;font-size:.88rem;}
+footer a{color:var(--amber);text-decoration:none;margin:0 8px;}
+footer a:hover{color:white;}
+
+@media(max-width:900px){.sacrament-grid{grid-template-columns:1fr;}.nav-links{display:none;}.hamburger{display:flex;}}
+@media(max-width:600px){.section{padding:60px 5%;}.page-hero{padding:60px 5% 50px;}.online-banner{padding:32px 24px;}}
+</style>
+</head>
+<body>
+
+<!-- ══ NAV ══ -->
+<nav>
+  <a class="nav-logo" href="index.html">
+    <div class="logo-circle">AIC</div>
+    <div class="logo-text">
+      <span class="bold">AIC Kabarnet Town Church</span>
+      <span class="sub">Africa Inland Church Kenya</span>
+    </div>
+  </a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="services.html" class="active">Services</a>
+    <a href="ministries.html">Ministries</a>
+    <a href="events.html">Events</a>
+    <a href="prayer.html">🙏 Prayer</a>
+    <a href="register.html">Join Us</a>
+    <a href="contact.html">Contact</a>
+    <a href="contact.html" class="nav-cta">Give Online</a>
+  </div>
+  <div class="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ══ HERO ══ -->
+<div class="page-hero">
+  <div class="hero-content">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a>
+      <span class="sep">›</span>
+      <span>Services</span>
+    </div>
+    <h1>Join Us<br>in <em>Worship</em></h1>
+    <p>All are welcome at AIC Kabarnet Town Church. Find a service time that works for you and come experience the presence of God with our community.</p>
+  </div>
+</div>
+
+<!-- ══ STICKY TABS ══ -->
+<div class="section-tabs">
+  <a class="tab-link active" href="#times">Service Times</a>
+  <a class="tab-link" href="#expect">What to Expect</a>
+  <a class="tab-link" href="#sacraments">Sacraments</a>
+  <a class="tab-link" href="#online">Online Services</a>
+  <a class="tab-link" href="#faq">FAQ</a>
+</div>
+
+<!-- ══ SERVICE TIMES ══ -->
+<section class="section" id="times">
+  <div class="sec-head">
+    <div class="sec-tag">Worship With Us</div>
+    <h2>Service Times</h2>
+    <p>We have multiple services every Sunday to accommodate everyone. Choose the one that best fits your schedule — all are equally vibrant and Spirit-filled.</p>
+    <div class="accent-line"></div>
+  </div>
+  <div style="display:grid;grid-template-columns:2fr 1fr;gap:28px;align-items:start;">
+    <div class="service-main-grid">
+
+      <!-- SUNDAY -->
+      <div class="service-card">
+        <div class="sc-header">
+          <div class="sc-icon" style="background:#e8f5ee;">🌅</div>
+          <div>
+            <h3>Sunday Services</h3>
+            <div class="sc-day">Every Sunday — Main Worship Day</div>
+          </div>
+        </div>
+        <div class="sc-body">
+          <div class="time-row">
+            <div class="tr-left"><div class="tr-name">Early Morning Service</div><div class="tr-lang">Kiswahili</div></div>
+            <div class="tr-time">7:00 AM</div>
+          </div>
+          <div class="time-row">
+            <div class="tr-left"><div class="tr-name">English Service</div><div class="tr-lang">English</div></div>
+            <div class="tr-time">9:00 AM</div>
+          </div>
+          <div class="time-row">
+            <div class="tr-left"><div class="tr-name">Youth Service (AICYF)</div><div class="tr-lang">English / Kiswahili</div></div>
+            <div class="tr-time">9:00 AM</div>
+          </div>
+          <div class="time-row">
+            <div class="tr-left"><div class="tr-name">Sunday School</div><div class="tr-lang">Children's Ministry</div></div>
+            <div class="tr-time">9:00 AM</div>
+          </div>
+          <div class="time-row">
+            <div class="tr-left"><div class="tr-name">Main Kiswahili Service</div><div class="tr-lang">Kiswahili</div></div>
+            <div class="tr-time">11:00 AM</div>
+          </div>
+          <div class="sc-note">
+            <span>💡</span>
+            <span>Arrive 10 minutes early for the best seats. Ushers are available to assist newcomers at all entrances.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- MID-WEEK -->
+      <div class="service-card">
+        <div class="sc-header">
+          <div class="sc-icon" style="background:#fef6e4;">📖</div>
+          <div>
+            <h3>Mid-Week Programmes</h3>
+            <div class="sc-day">Monday to Saturday</div>
+          </div>
+        </div>
+        <div class="sc-body">
+          <div class="time-row">
+            <div class="tr-left"><div class="tr-name">Monday Prayer Meeting</div><div class="tr-lang">All Welcome</div></div>
+            <div class="tr-time">6:00 PM</div>
+          </div>
+          <div class="time-row">
+            <div class="tr-left"><div class="tr-name">Wednesday Bible Study</div><div class="tr-lang">All Welcome</div></div>
+            <div class="tr-time">5:30 PM</div>
+          </div>
+          <div class="time-row">
+            <div class="tr-left"><div class="tr-name">Thursday Choir Practice</div><div class="tr-lang">Choir Members</div></div>
+            <div class="tr-time">4:00 PM</div>
+          </div>
+          <div class="time-row">
+            <div class="tr-left"><div class="tr-name">Friday Holy Communion</div><div class="tr-lang">All Believers</div></div>
+            <div class="tr-time">8:00 AM</div>
+          </div>
+          <div class="time-row">
+            <div class="tr-left"><div class="tr-name">Saturday Discipleship</div><div class="tr-lang">New Members Class</div></div>
+            <div class="tr-time">9:00 AM</div>
+          </div>
+          <div class="sc-note">
+            <span>💡</span>
+            <span>Mid-week services are a great way to grow deeper in faith and connect with others in smaller, more personal settings.</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- LOCATION CARD -->
+    <div class="location-card">
+      <h3>📍 Find Us</h3>
+      <div class="loc-item">
+        <div class="loc-icon">🏛️</div>
+        <div>
+          <div class="loc-value">AIC Kabarnet Town Church</div>
+          <div class="loc-detail">Kabarnet Town, Off Kabarnet–Eldama Ravine Road<br>Baringo County, Kenya</div>
+        </div>
+      </div>
+      <div class="loc-item">
+        <div class="loc-icon">📬</div>
+        <div>
+          <div class="loc-value">P.O. Box — Kabarnet, 30400</div>
+          <div class="loc-detail">Baringo County</div>
+        </div>
+      </div>
+      <div class="loc-item">
+        <div class="loc-icon">📞</div>
+        <div>
+          <div class="loc-value">+254 XXX XXX XXX</div>
+          <div class="loc-detail">Mon–Fri: 8:00 AM – 5:00 PM</div>
+        </div>
+      </div>
+      <div class="loc-item">
+        <div class="loc-icon">🅿️</div>
+        <div>
+          <div class="loc-value">Free Parking Available</div>
+          <div class="loc-detail">Ample parking within the church compound</div>
+        </div>
+      </div>
+      <div class="loc-item">
+        <div class="loc-icon">♿</div>
+        <div>
+          <div class="loc-value">Accessible Facilities</div>
+          <div class="loc-detail">Wheelchair accessible entrances and seating</div>
+        </div>
+      </div>
+      <a class="map-btn" href="https://maps.google.com/?q=Kabarnet+Kenya" target="_blank">
+        🗺️ Open in Google Maps
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ══ WHAT TO EXPECT ══ -->
+<section class="section section-alt" id="expect">
+  <div class="sec-head center">
+    <div class="sec-tag">First-Time Visitor?</div>
+    <h2>What to Expect</h2>
+    <p>Not sure what to expect on your first visit? Here's everything you need to know before you arrive.</p>
+    <div class="accent-line"></div>
+  </div>
+  <div class="expect-grid">
+    <div class="expect-card">
+      <span class="expect-icon">🤝</span>
+      <h3>A Warm Welcome</h3>
+      <p>Our ushers and welcome team will greet you at the door. You'll never feel like a stranger — this is your home too.</p>
+    </div>
+    <div class="expect-card">
+      <span class="expect-icon">🎵</span>
+      <h3>Vibrant Worship</h3>
+      <p>Expect uplifting praise and worship music that blends contemporary and traditional hymns in both English and Kiswahili.</p>
+    </div>
+    <div class="expect-card">
+      <span class="expect-icon">📖</span>
+      <h3>Biblical Preaching</h3>
+      <p>Every sermon is rooted in the Word of God — practical, inspiring, and relevant to everyday life in Kenya today.</p>
+    </div>
+    <div class="expect-card">
+      <span class="expect-icon">🧒</span>
+      <h3>Kids Are Welcome</h3>
+      <p>We have a dedicated Sunday School programme running during the 9:00 AM service. Your children are in safe, caring hands.</p>
+    </div>
+    <div class="expect-card">
+      <span class="expect-icon">👗</span>
+      <h3>Come As You Are</h3>
+      <p>There's no dress code. Whether in your Sunday best or casual clothes, you are welcome exactly as you are.</p>
+    </div>
+    <div class="expect-card">
+      <span class="expect-icon">⏱️</span>
+      <h3>Service Duration</h3>
+      <p>Services typically last between 90 minutes and 2 hours. We make every moment count — no wasted time!</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SACRAMENTS ══ -->
+<section class="section" id="sacraments">
+  <div class="sec-head center">
+    <div class="sec-tag">Holy Sacraments</div>
+    <h2>Baptism & Communion</h2>
+    <p>As a church we celebrate the two sacraments commanded by Jesus — Baptism and the Lord's Supper.</p>
+    <div class="accent-line"></div>
+  </div>
+  <div class="sacrament-grid">
+    <div class="sacrament-card baptism">
+      <div class="big-icon">💧</div>
+      <span class="s-tag">💧 Holy Sacrament</span>
+      <h3>Baptism</h3>
+      <p>We practice believer's baptism by immersion as a public declaration of faith in Jesus Christ. Baptism does not save us — it symbolises the death of our old life and our resurrection to new life in Christ.</p>
+      <p>Baptism classes are held quarterly. If you'd like to be baptised, speak to our pastor or register through the contact page.</p>
+      <a class="sacrament-link" href="contact.html">Enquire About Baptism →</a>
+    </div>
+    <div class="sacrament-card communion">
+      <div class="big-icon">🍞</div>
+      <span class="s-tag">🍞 Lord's Supper</span>
+      <h3>Holy Communion</h3>
+      <p>We celebrate the Lord's Supper (Holy Communion) on the first Sunday of every month during the main service, and every Friday morning at 8:00 AM.</p>
+      <p>Communion is open to all baptised believers who have accepted Jesus Christ as their Lord and Saviour and are in good standing with God.</p>
+      <a class="sacrament-link" href="contact.html">Learn More →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══ ONLINE ══ -->
+<section class="section section-alt" id="online">
+  <div class="sec-head center">
+    <div class="sec-tag">Anywhere, Anytime</div>
+    <h2>Online Services</h2>
+    <p>Can't make it in person? You can still worship with us online through our live streams and recorded sermons.</p>
+    <div class="accent-line"></div>
+  </div>
+  <div class="online-banner">
+    <div>
+      <h3>📺 Watch Us Live Every Sunday</h3>
+      <p>We livestream our 9:00 AM English Service and 11:00 AM Kiswahili Service every Sunday. Join us from anywhere in Kenya or across the world. All recorded sermons are available to watch anytime.</p>
+    </div>
+    <div class="online-btns">
+      <a href="#" class="btn-white">▶ Watch on YouTube</a>
+      <a href="#" class="btn-ghost">📘 Facebook Live</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FAQ ══ -->
+<section class="section" id="faq">
+  <div class="sec-head center">
+    <div class="sec-tag">Common Questions</div>
+    <h2>Frequently Asked Questions</h2>
+    <p>Everything you need to know before your first visit to AIC Kabarnet Town Church.</p>
+    <div class="accent-line"></div>
+  </div>
+  <div class="faq-list">
+    <div class="faq-item open">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <span>Do I need to register before attending?</span>
+        <span class="arrow">▾</span>
+      </div>
+      <div class="faq-a">No registration is required to attend a service. Simply show up and our welcome team will take care of you! Registration is only needed if you want to officially become a church member.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <span>Is there parking available at the church?</span>
+        <span class="arrow">▾</span>
+      </div>
+      <div class="faq-a">Yes! We have a spacious parking area within the church compound. Parking is free for all visitors and members. Our parking attendants will assist you on busy Sunday mornings.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <span>What language are services conducted in?</span>
+        <span class="arrow">▾</span>
+      </div>
+      <div class="faq-a">We have services in both English and Kiswahili. The 9:00 AM service is conducted in English, while the 7:00 AM and 11:00 AM services are in Kiswahili. Our Youth Service uses a mix of both languages.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <span>How do I give tithes and offerings?</span>
+        <span class="arrow">▾</span>
+      </div>
+      <div class="faq-a">Offerings are collected during every service. You can also give online via M-Pesa — our Paybill number is available at the church or by contacting us. We also accept bank transfers and cheques.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <span>What programmes are available for children?</span>
+        <span class="arrow">▾</span>
+      </div>
+      <div class="faq-a">We have Sunday School classes for children of all ages running during the 9:00 AM service. Our trained and background-checked volunteers lead age-appropriate Bible lessons, songs, and activities in a safe, fun environment.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <span>How do I get baptised or join as a full member?</span>
+        <span class="arrow">▾</span>
+      </div>
+      <div class="faq-a">Speak to any of our pastors after a service, fill in the membership registration form on this website, or contact us directly. We run baptism and membership classes regularly and would love to welcome you into full membership.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SCRIPTURE ══ -->
+<div class="scripture-banner">
+  <blockquote>"Let us not give up meeting together, as some are in the habit of doing, but let us encourage one another."</blockquote>
+  <cite>— Hebrews 10:25</cite>
+</div>
+
+<!-- ══ CTA ══ -->
+<div class="cta-section">
+  <div class="sec-tag" style="display:inline-block;margin-bottom:14px;">Ready to Visit?</div>
+  <h2>We'll See You on Sunday!</h2>
+  <p>Plan your first visit or register as a member today. We can't wait to welcome you into the AIC Kabarnet family.</p>
+  <div class="cta-buttons">
+    <a href="register.html" class="btn-primary">Register as a Member</a>
+    <a href="contact.html" class="btn-outline">Contact Us</a>
+  </div>
+</div>
+
+<footer>
+  © 2026 AIC Kabarnet Town Church &nbsp;·&nbsp;
+  <a href="index.html">Home</a><a href="about.html">About</a><a href="services.html">Services</a>
+  <a href="ministries.html">Ministries</a><a href="events.html">Events</a>
+  <a href="prayer.html">Prayer</a><a href="register.html">Join Us</a>
+  <a href="contact.html">Contact</a><a href="admin.html">Admin</a>
+</footer>
+
+<script>
+function toggleMenu(){
+  const nl=document.querySelector('.nav-links');
+  nl.style.display=nl.style.display==='flex'?'none':'flex';
+  nl.style.flexDirection='column';nl.style.position='absolute';
+  nl.style.top='70px';nl.style.left='0';nl.style.right='0';
+  nl.style.background='rgba(26,61,43,0.98)';nl.style.padding='20px 5%';
+}
+function toggleFaq(el){
+  const item=el.parentElement;item.classList.toggle('open');
+}
+const obs=new IntersectionObserver(e=>{e.forEach(en=>{if(en.isIntersecting){en.target.style.opacity='1';en.target.style.transform='translateY(0)';}});},{threshold:0.1});
+document.querySelectorAll('.service-card,.expect-card,.sacrament-card,.faq-item').forEach(el=>{
+  el.style.opacity='0';el.style.transform='translateY(16px)';
+  el.style.transition='opacity .5s ease,transform .5s ease';obs.observe(el);
+});
+const tabs=document.querySelectorAll('.tab-link');
+const sections=document.querySelectorAll('section[id]');
+window.addEventListener('scroll',()=>{
+  let current='';
+  sections.forEach(s=>{if(window.scrollY>=s.offsetTop-150)current=s.id;});
+  tabs.forEach(t=>{t.classList.remove('active');if(t.getAttribute('href')==='#'+current)t.classList.add('active');});
+});
+</script>
+</body>
+</html>

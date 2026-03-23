@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact Us — AIC Kabarnet Town Church</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800;900&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, serverTimestamp, query, orderBy }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { getAuth, onAuthStateChanged }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+  // 🔧 REPLACE with your Firebase config
+  const firebaseConfig = {
+    apiKey:            "AIzaSyCCgdLBBo_mzemQ7fdF6QH3lLUX5S6pX5s",
+    authDomain:        "aic-kabarnet.firebaseapp.com",
+    projectId:         "aic-kabarnet",
+    storageBucket:     "aic-kabarnet.firebasestorage.app",
+    messagingSenderId: "424755060378",
+    appId:             "1:424755060378:web:3b9f6a4cccdc57444e4923",
+    measurementId:     "G-QSYXZ0VP6F"
+  };
+
+  const app  = initializeApp(firebaseConfig);
+  const db   = getFirestore(app);
+  const auth = getAuth(app);
+
+  onAuthStateChanged(auth, user => {
+    if (user) {
+      document.getElementById('adminPanel').style.display = 'block';
+      document.getElementById('adminBadge').style.display = 'flex';
+      loadMessages();
+    }
+  });
+
+  // ── SUBMIT CONTACT ───────────────────────────────────────
+  window.submitContact = async () => {
+    const firstName = document.getElementById('cfFirst').value.trim();
+    const lastName  = document.getElementById('cfLast').value.trim();
+    const email     = document.getElementById('cfEmail').value.trim();
+    const phone     = document.getElementById('cfPhone').value.trim();
+    const subject   = document.getElementById('cfSubject').value;
+    const message   = document.getElementById('cfMessage').value.trim();
+    const btn       = document.getElementById('contactBtn');
+
+    if (!firstName || !email || !message) {
+      showMsg('cfMsg', 'Please fill in your name, email and message.', 'error'); return;
+    }
+    if (!email.includes('@')) {
+      showMsg('cfMsg', 'Please enter a valid email address.', 'error'); return;
+    }
+
+    btn.textContent = 'Sending…'; btn.disabled = true;
+    try {
+      await addDoc(collection(db, 'contactMessages'), {
+        firstName, lastName, email, phone, subject, message,
+        status: 'unread', createdAt: serverTimestamp()
+      });
+      showMsg('cfMsg', '✅ Message sent! We\'ll get back to you within 24 hours.', 'success');
+      ['cfFirst','cfLast','cfEmail','cfPhone','cfMessage'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('cfSubject').value = 'general';
+    } catch(e) {
+      showMsg('cfMsg', '❌ Error sending message. Please try again.', 'error');
+    }
+    btn.textContent = 'Send Message ✉️'; btn.disabled = false;
+  };
+
+  // ── LOAD MESSAGES (ADMIN) ────────────────────────────────
+  window.loadMessages = async () => {
+    const list = document.getElementById('msgList');
+    list.innerHTML = '<div class="loading">Loading messages…</div>';
+    try {
+      const q    = query(collection(db, 'contactMessages'), orderBy('createdAt', 'desc'));
+      const snap = await getDocs(q);
+      const msgs = [];
+      snap.forEach(d => msgs.push({ id: d.id, ...d.data() }));
+
+      document.getElementById('countUnread').textContent  = msgs.filter(m => m.status === 'unread').length;
+      document.getElementById('countReplied').textContent = msgs.filter(m => m.status === 'replied').length;
+      document.getElementById('countMsgs').textContent    = msgs.length;
+
+      if (msgs.length === 0) { list.innerHTML = '<div class="empty">No messages yet.</div>'; return; }
+
+      list.innerHTML = msgs.map(m => `
+        <div class="msg-row status-${m.status}" id="msg-${m.id}">
+          <div class="msg-header">
+            <div>
+              <div class="msg-name">${m.firstName} ${m.lastName || ''} <span class="msg-email">— ${m.email}</span></div>
+              ${m.phone ? `<div class="msg-phone">📞 ${m.phone}</div>` : ''}
+            </div>
+            <div class="msg-meta">
+              <span class="msg-subj">${subjectLabel(m.subject)}</span>
+              <span class="msg-st st-${m.status}">${m.status === 'unread' ? '🔴 Unread' : m.status === 'read' ? '👁️ Read' : '✅ Replied'}</span>
+            </div>
+          </div>
+          <div class="msg-text">"${m.message}"</div>
+          <div class="msg-actions">
+            ${m.status === 'unread' ? `<button class="btn-read"    onclick="markMsg('${m.id}','read')">👁️ Mark Read</button>` : ''}
+            ${m.status !== 'replied'? `<button class="btn-replied" onclick="markMsg('${m.id}','replied')">✅ Mark Replied</button>` : ''}
+            <a href="mailto:${m.email}?subject=Re: ${m.subject}" class="btn-reply">📧 Reply via Email</a>
+            <button class="btn-del" onclick="deleteMsg('${m.id}')">🗑️ Delete</button>
+          </div>
+        </div>
+      `).join('');
+    } catch(e) {
+      list.innerHTML = '<div class="error-msg">⚠️ Could not load. Check Firebase config.</div>';
+    }
+  };
+
+  window.markMsg = async (id, status) => {
+    try { await updateDoc(doc(db, 'contactMessages', id), { status }); loadMessages(); }
+    catch(e) { alert('Error updating.'); }
+  };
+  window.deleteMsg = async (id) => {
+    if (!confirm('Delete this message?')) return;
+    try { await deleteDoc(doc(db, 'contactMessages', id)); loadMessages(); }
+    catch(e) { alert('Error deleting.'); }
+  };
+
+  function subjectLabel(s) {
+    const l = { general:'General Enquiry', prayer:'Prayer Request', ministry:'Join Ministry', pastoral:'Pastoral Care', give:'Give / Tithe', other:'Other' };
+    return l[s] || s;
+  }
+  function showMsg(id, msg, type) {
+    const el = document.getElementById(id);
+    el.textContent = msg; el.className = 'form-msg ' + type; el.style.display = 'block';
+    setTimeout(() => el.style.display='none', 5000);
+  }
+</script>
+
+<style>
+:root{--forest:#1a3d2b;--green:#2a6041;--gold:#c9922a;--amber:#e8a838;--cream:#f9f4ec;--text:#1c1c1c;--muted:#6b7280;--border:#e5e7eb;--red:#c0392b;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Nunito',sans-serif;background:var(--cream);color:var(--text);}
+nav{background:var(--forest);padding:0 6%;height:64px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 12px rgba(0,0,0,.2);}
+.nav-logo{display:flex;align-items:center;gap:12px;text-decoration:none;}
+.logo-circle{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--amber));display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:17px;font-weight:800;color:var(--forest);}
+.logo-text .bold{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:white;}
+.logo-text .sub{font-size:11px;color:var(--amber);letter-spacing:1px;}
+nav a:not(.nav-logo){color:rgba(255,255,255,.8);text-decoration:none;font-size:.9rem;padding:7px 14px;border-radius:6px;transition:all .2s;}
+nav a:not(.nav-logo):hover{color:var(--amber);}
+#adminBadge{display:none;align-items:center;gap:6px;background:rgba(201,146,42,.25);border:1px solid var(--amber);color:var(--amber);padding:5px 14px;border-radius:50px;font-size:.82rem;font-weight:700;}
+
+.page-hero{background:linear-gradient(135deg,#0a3d5e 0%,#1a6a8a 50%,#2a8aaa 100%);padding:64px 6% 50px;text-align:center;}
+.page-hero h1{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,3rem);font-weight:900;color:white;margin-bottom:12px;}
+.page-hero p{color:rgba(255,255,255,.75);font-size:1.05rem;max-width:520px;margin:0 auto;line-height:1.7;}
+
+.content{max-width:980px;margin:0 auto;padding:48px 24px 80px;}
+.main-grid{display:grid;grid-template-columns:1fr 1.3fr;gap:28px;align-items:start;}
+.info-card{background:white;border-radius:20px;padding:36px;box-shadow:0 1px 4px rgba(0,0,0,.06);border:1px solid var(--border);}
+.info-card h2{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:800;margin-bottom:8px;color:var(--forest);}
+.info-card p{color:var(--muted);font-size:.93rem;line-height:1.75;margin-bottom:24px;}
+.info-item{display:flex;gap:14px;align-items:flex-start;margin-bottom:20px;}
+.info-icon{width:44px;height:44px;border-radius:10px;background:var(--cream);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.info-label{font-size:.8rem;color:var(--muted);font-weight:600;letter-spacing:.4px;}
+.info-value{font-weight:700;font-size:.95rem;color:var(--text);margin-top:2px;}
+.map-placeholder{background:linear-gradient(135deg,var(--forest),var(--green));border-radius:14px;height:150px;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.6);font-size:.9rem;margin-top:20px;text-decoration:none;transition:opacity .2s;}
+.map-placeholder:hover{opacity:.85;}
+
+.panel{background:white;border-radius:20px;padding:36px;box-shadow:0 1px 4px rgba(0,0,0,.06);border:1px solid var(--border);margin-bottom:28px;}
+.panel-title{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:800;color:var(--forest);margin-bottom:24px;padding-bottom:14px;border-bottom:2px solid var(--cream);}
+.field{margin-bottom:16px;}
+.field label{display:block;font-size:.82rem;font-weight:700;color:var(--muted);margin-bottom:6px;letter-spacing:.4px;}
+.field input,.field select,.field textarea{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:10px;font-family:'Nunito',sans-serif;font-size:.95rem;outline:none;transition:border .2s;}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#1a6a8a;}
+.field textarea{height:120px;resize:vertical;}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.form-msg{display:none;padding:12px 16px;border-radius:10px;font-size:.9rem;font-weight:600;margin-bottom:16px;}
+.form-msg.success{background:#f0fdf4;border:1px solid #86efac;color:#166534;}
+.form-msg.error{background:#fef2f2;border:1px solid #fecaca;color:#dc2626;}
+.send-btn{width:100%;padding:14px;border:none;border-radius:10px;background:linear-gradient(135deg,#0a3d5e,#1a6a8a);color:white;font-family:'Nunito',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:opacity .2s;}
+.send-btn:hover{opacity:.88;}
+.send-btn:disabled{opacity:.6;cursor:not-allowed;}
+
+#adminPanel{display:none;}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px;}
+.stat-mini{background:var(--cream);border-radius:12px;padding:18px;text-align:center;}
+.stat-mini .num{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:900;}
+.stat-mini .lbl{font-size:.78rem;color:var(--muted);margin-top:3px;}
+.msg-row{border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:12px;background:#fafafa;transition:all .2s;}
+.msg-row:hover{border-color:#7dd3ea;background:white;box-shadow:0 4px 16px rgba(26,106,138,.08);}
+.msg-row.status-unread{border-left:4px solid #1a6a8a;}
+.msg-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;flex-wrap:wrap;gap:8px;}
+.msg-name{font-weight:700;font-size:.95rem;}
+.msg-email{font-weight:400;color:var(--muted);font-size:.88rem;}
+.msg-phone{font-size:.82rem;color:var(--muted);margin-top:2px;}
+.msg-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.msg-subj{padding:3px 10px;border-radius:50px;font-size:.72rem;font-weight:700;background:#e0f2fe;color:#0369a1;}
+.msg-st{padding:3px 10px;border-radius:50px;font-size:.72rem;font-weight:700;}
+.st-unread{background:#fef2f2;color:#dc2626;}
+.st-read{background:#fef6e4;color:#92400e;}
+.st-replied{background:#f0fdf4;color:#166534;}
+.msg-text{font-size:.93rem;color:var(--muted);line-height:1.7;font-style:italic;margin-bottom:14px;}
+.msg-actions{display:flex;gap:8px;flex-wrap:wrap;}
+.btn-read{padding:5px 14px;border:1.5px solid #bfdbfe;border-radius:7px;background:white;color:#1d4ed8;font-family:'Nunito',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .2s;}
+.btn-read:hover{background:#1d4ed8;color:white;}
+.btn-replied{padding:5px 14px;border:1.5px solid #86efac;border-radius:7px;background:white;color:#166534;font-family:'Nunito',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .2s;}
+.btn-replied:hover{background:#166534;color:white;}
+.btn-reply{padding:5px 14px;border:1.5px solid #7dd3ea;border-radius:7px;background:white;color:#0369a1;font-family:'Nunito',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .2s;text-decoration:none;display:inline-flex;align-items:center;}
+.btn-reply:hover{background:#0369a1;color:white;}
+.btn-del{padding:5px 14px;border:1.5px solid #fecaca;border-radius:7px;background:white;color:var(--red);font-family:'Nunito',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .2s;}
+.btn-del:hover{background:var(--red);color:white;}
+.loading,.empty,.error-msg{text-align:center;padding:32px;color:var(--muted);}
+.error-msg{color:var(--red);}
+footer{background:var(--forest);color:rgba(255,255,255,.65);text-align:center;padding:24px;font-size:.88rem;}
+footer a{color:var(--amber);text-decoration:none;}
+@media(max-width:900px){.main-grid{grid-template-columns:1fr;}}
+@media(max-width:500px){.field-row{grid-template-columns:1fr;}.stats-row{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+<nav>
+  <a class="nav-logo" href="index.html">
+    <div class="logo-circle">AIC</div>
+    <div class="logo-text"><div class="bold">AIC Kabarnet Town Church</div><div class="sub">Africa Inland Church Kenya</div></div>
+  </a>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+    <div id="adminBadge" style="display:none;align-items:center;gap:6px;background:rgba(201,146,42,.25);border:1px solid #e8a838;color:#e8a838;padding:5px 14px;border-radius:50px;font-size:.82rem;font-weight:700;">🔐 Admin</div>
+    <a href="index.html">🏠 Home</a>
+    <a href="events.html">Events</a>
+    <a href="prayer.html">🙏 Prayer</a>
+    <a href="register.html">Join Us</a>
+    <a href="admin.html" style="background:rgba(201,146,42,.2);border:1px solid rgba(201,146,42,.4);color:#e8a838 !important;border-radius:6px;">Admin</a>
+  </div>
+</nav>
+
+<div class="page-hero">
+  <h1>✉️ Contact Us</h1>
+  <p>We'd love to hear from you. Send us a message and our team will respond within 24 hours.</p>
+</div>
+
+<div class="content">
+  <div class="main-grid">
+    <!-- Info -->
+    <div class="info-card">
+      <h2>Get In Touch</h2>
+      <p>Whether you have a question, need pastoral support, or want to learn more about our ministries — we're here for you.</p>
+      <div class="info-item">
+        <div class="info-icon">📍</div>
+        <div><div class="info-label">LOCATION</div><div class="info-value">AIC Kabarnet Town Church<br>Kabarnet Town, Baringo County</div></div>
+      </div>
+      <div class="info-item">
+        <div class="info-icon">📞</div>
+        <div><div class="info-label">PHONE</div><div class="info-value">+254 XXX XXX XXX</div></div>
+      </div>
+      <div class="info-item">
+        <div class="info-icon">✉️</div>
+        <div><div class="info-label">EMAIL</div><div class="info-value"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="d1b8bfb7be91b0b8b2bab0b3b0a3bfb4a5ffbea3b6">[email&#160;protected]</a></div></div>
+      </div>
+      <div class="info-item">
+        <div class="info-icon">🕐</div>
+        <div><div class="info-label">OFFICE HOURS</div><div class="info-value">Mon – Fri: 8:00 AM – 5:00 PM</div></div>
+      </div>
+      <a class="map-placeholder" href="https://maps.google.com/?q=Kabarnet+Kenya" target="_blank">
+        🗺️ &nbsp; Click to View on Google Maps
+      </a>
+    </div>
+
+    <!-- Form -->
+    <div class="panel">
+      <div class="panel-title">📨 Send a Message</div>
+      <div class="form-msg" id="cfMsg"></div>
+      <div class="field-row">
+        <div class="field"><label>FIRST NAME <span style="color:red">*</span></label><input type="text" id="cfFirst" placeholder="John"></div>
+        <div class="field"><label>LAST NAME</label><input type="text" id="cfLast" placeholder="Kamau"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>EMAIL <span style="color:red">*</span></label><input type="email" id="cfEmail" placeholder="john@email.com"></div>
+        <div class="field"><label>PHONE (Optional)</label><input type="tel" id="cfPhone" placeholder="+254 7XX XXX XXX"></div>
+      </div>
+      <div class="field">
+        <label>SUBJECT</label>
+        <select id="cfSubject">
+          <option value="general">General Enquiry</option>
+          <option value="prayer">Prayer Request</option>
+          <option value="ministry">Join a Ministry</option>
+          <option value="pastoral">Pastoral Care</option>
+          <option value="give">Give / Tithe</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="field"><label>MESSAGE <span style="color:red">*</span></label><textarea id="cfMessage" placeholder="How can we help you?"></textarea></div>
+      <button class="send-btn" id="contactBtn" onclick="submitContact()">Send Message ✉️</button>
+    </div>
+  </div>
+
+  <!-- ADMIN MESSAGES PANEL -->
+  <div id="adminPanel">
+    <div class="panel">
+      <div class="panel-title">🔐 Admin — All Messages</div>
+      <div class="stats-row">
+        <div class="stat-mini"><div class="num" style="color:#dc2626" id="countUnread">—</div><div class="lbl">Unread</div></div>
+        <div class="stat-mini"><div class="num" style="color:#166534" id="countReplied">—</div><div class="lbl">Replied</div></div>
+        <div class="stat-mini"><div class="num" style="color:var(--gold)" id="countMsgs">—</div><div class="lbl">Total</div></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-bottom:16px;">
+        <button onclick="loadMessages()" style="padding:8px 16px;border:1.5px solid var(--border);border-radius:8px;background:white;font-family:'Nunito',sans-serif;font-size:.88rem;font-weight:600;cursor:pointer;color:var(--muted);">🔄 Refresh</button>
+      </div>
+      <div id="msgList"><div class="loading">Loading…</div></div>
+    </div>

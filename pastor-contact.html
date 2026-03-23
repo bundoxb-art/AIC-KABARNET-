@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact a Pastor — AIC Kabarnet Town Church</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, collection, addDoc, serverTimestamp }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  // 🔧 REPLACE with your Firebase config
+  const firebaseConfig = {
+    apiKey: "AIzaSyCCgdLBBo_mzemQ7fdF6QH3lLUX5S6pX5s",
+    authDomain: "aic-kabarnet.firebaseapp.com",
+    projectId: "aic-kabarnet",
+    storageBucket: "aic-kabarnet.firebasestorage.app",
+    messagingSenderId: "424755060378",
+    appId: "1:424755060378:web:3b9f6a4cccdc57444e4923",
+    measurementId: "G-QSYXZ0VP6F"
+  };
+  const app = initializeApp(firebaseConfig);
+  const db  = getFirestore(app);
+
+  window.selectRev = (rev) => {
+    document.querySelectorAll('.rev-card').forEach(c => c.classList.remove('selected'));
+    document.getElementById('card-'+rev).classList.add('selected');
+    document.getElementById('selectedRev').value = rev;
+    document.getElementById('selectedName').textContent =
+      rev === 'katamei' ? 'Rev. Katamei' : 'Rev. Kemei';
+    document.getElementById('formSection').style.display = 'block';
+    document.getElementById('formSection').scrollIntoView({ behavior:'smooth', block:'start' });
+  };
+
+  window.submitMessage = async () => {
+    const rev      = document.getElementById('selectedRev').value;
+    const firstName= document.getElementById('msgFirst').value.trim();
+    const lastName = document.getElementById('msgLast').value.trim();
+    const email    = document.getElementById('msgEmail').value.trim();
+    const phone    = document.getElementById('msgPhone').value.trim();
+    const subject  = document.getElementById('msgSubject').value;
+    const message  = document.getElementById('msgBody').value.trim();
+    const isPrivate= document.getElementById('msgPrivate').checked;
+    const btn      = document.getElementById('sendBtn');
+
+    if (!rev)       { showMsg('Please select a pastor first.','error'); return; }
+    if (!firstName) { showMsg('Please enter your first name.','error'); return; }
+    if (!message)   { showMsg('Please write your message.','error'); return; }
+
+    btn.textContent = 'Sending…'; btn.disabled = true;
+    try {
+      await addDoc(collection(db, 'pastoralMessages'), {
+        toRev: rev,
+        revName: rev === 'katamei' ? 'Rev. Katamei' : 'Rev. Kemei',
+        firstName, lastName, email, phone, subject, message,
+        isPrivate, status: 'unread', reply: '',
+        createdAt: serverTimestamp()
+      });
+      document.getElementById('successBox').style.display = 'block';
+      document.getElementById('formSection').style.display = 'none';
+      document.getElementById('successRev').textContent =
+        rev === 'katamei' ? 'Rev. Katamei' : 'Rev. Kemei';
+      document.querySelectorAll('.rev-card').forEach(c => c.classList.remove('selected'));
+    } catch(e) {
+      showMsg('❌ Error sending. Please try again.','error');
+    }
+    btn.textContent = 'Send Message 🙏'; btn.disabled = false;
+  };
+
+  function showMsg(msg, type) {
+    const el = document.getElementById('formMsg');
+    el.textContent = msg; el.className = 'form-msg ' + type;
+    el.style.display = 'block';
+    setTimeout(() => el.style.display = 'none', 4000);
+  }
+</script>
+
+<style>
+:root{--forest:#1a3d2b;--green:#2a6041;--leaf:#3d8c5a;--gold:#c9922a;--amber:#e8a838;--cream:#f9f4ec;--warm:#f3ead8;--text:#1c1c1c;--muted:#5a5a5a;--border:#e5e7eb;--white:#ffffff;}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Nunito',sans-serif;color:var(--text);background:var(--cream);overflow-x:hidden;}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(26,61,43,0.97);backdrop-filter:blur(10px);padding:0 5%;display:flex;align-items:center;justify-content:space-between;height:70px;box-shadow:0 2px 20px rgba(0,0,0,0.3);}
+.nav-logo{display:flex;align-items:center;gap:14px;text-decoration:none;}
+.logo-circle{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--amber));display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:20px;font-weight:900;color:var(--forest);flex-shrink:0;}
+.logo-text .bold{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:white;display:block;}
+.logo-text .sub{font-size:11px;color:var(--amber);letter-spacing:1.5px;text-transform:uppercase;display:block;}
+.nav-links{display:flex;gap:6px;align-items:center;}
+.nav-links a{color:rgba(255,255,255,0.85);text-decoration:none;padding:7px 14px;border-radius:6px;font-size:14px;font-weight:500;transition:all .2s;}
+.nav-links a:hover{color:var(--amber);}
+.nav-cta{background:var(--gold)!important;color:var(--forest)!important;font-weight:700!important;border-radius:6px;}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;}
+.hamburger span{width:24px;height:2px;background:white;border-radius:2px;}
+
+/* HERO */
+.page-hero{
+  margin-top:70px;padding:80px 8% 60px;text-align:center;
+  background:linear-gradient(160deg,var(--forest) 0%,var(--green) 60%,rgba(201,146,42,0.3) 100%);
+}
+.page-hero h1{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,3.5rem);font-weight:900;color:white;margin-bottom:14px;}
+.page-hero h1 em{color:var(--amber);font-style:normal;}
+.page-hero p{color:rgba(255,255,255,0.8);font-size:1.05rem;max-width:540px;margin:0 auto;line-height:1.75;}
+
+/* CONTENT */
+.content{max-width:900px;margin:0 auto;padding:56px 24px 80px;}
+
+/* STEP HEADER */
+.step-header{text-align:center;margin-bottom:32px;}
+.step-num{display:inline-flex;align-items:center;gap:10px;background:var(--forest);color:white;padding:8px 20px;border-radius:50px;font-size:.88rem;font-weight:700;margin-bottom:12px;}
+.step-header h2{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:800;color:var(--forest);}
+.step-header p{color:var(--muted);font-size:.97rem;margin-top:6px;}
+
+/* REV SELECTION CARDS */
+.rev-cards{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:40px;}
+.rev-card{
+  background:white;border-radius:22px;padding:36px 28px;
+  border:2.5px solid var(--border);cursor:pointer;
+  text-align:center;transition:all .25s;
+  box-shadow:0 2px 10px rgba(0,0,0,0.05);
+}
+.rev-card:hover{border-color:var(--leaf);transform:translateY(-4px);box-shadow:0 12px 32px rgba(42,96,65,0.12);}
+.rev-card.selected{border-color:var(--gold);background:linear-gradient(135deg,rgba(201,146,42,0.06),rgba(232,168,56,0.04));box-shadow:0 8px 28px rgba(201,146,42,0.2);}
+.rev-card.selected .rev-check{display:flex!important;}
+.rev-photo{
+  width:110px;height:110px;border-radius:50%;margin:0 auto 18px;
+  background:linear-gradient(160deg,var(--leaf),var(--forest));
+  display:flex;align-items:center;justify-content:center;
+  font-size:3.2rem;color:rgba(255,255,255,0.3);
+  position:relative;border:4px solid var(--border);
+  transition:border-color .25s;
+}
+.rev-card.selected .rev-photo{border-color:var(--gold);}
+.rev-card:nth-child(2) .rev-photo{background:linear-gradient(160deg,#2a4a7a,#1a2a5a);}
+.rev-check{
+  display:none;
+  position:absolute;bottom:2px;right:2px;
+  width:28px;height:28px;border-radius:50%;
+  background:var(--gold);color:var(--forest);
+  align-items:center;justify-content:center;
+  font-size:14px;font-weight:900;
+  box-shadow:0 2px 6px rgba(0,0,0,0.2);
+}
+.rev-card h3{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:800;color:var(--forest);margin-bottom:5px;}
+.rev-title{color:var(--gold);font-size:.88rem;font-weight:700;margin-bottom:14px;}
+.rev-desc{color:var(--muted);font-size:.87rem;line-height:1.7;margin-bottom:16px;}
+.rev-tags{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;}
+.rev-tag{background:var(--cream);color:var(--green);padding:4px 12px;border-radius:50px;font-size:.75rem;font-weight:700;}
+.select-btn{
+  margin-top:18px;width:100%;padding:12px;border:none;border-radius:10px;
+  background:linear-gradient(135deg,var(--forest),var(--green));
+  color:white;font-family:'Nunito',sans-serif;font-size:.95rem;font-weight:700;
+  cursor:pointer;transition:opacity .2s;
+}
+.rev-card.selected .select-btn{background:linear-gradient(135deg,var(--gold),var(--amber));color:var(--forest);}
+.select-btn:hover{opacity:.88;}
+
+/* FORM SECTION */
+#formSection{display:none;}
+.form-panel{background:white;border-radius:20px;padding:40px;box-shadow:0 2px 12px rgba(0,0,0,0.07);border:1px solid var(--border);}
+.form-panel-header{display:flex;align-items:center;gap:14px;margin-bottom:28px;padding-bottom:20px;border-bottom:2px solid var(--cream);}
+.fph-icon{width:50px;height:50px;border-radius:14px;background:linear-gradient(135deg,var(--gold),var(--amber));display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.fph-title{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:800;color:var(--forest);}
+.fph-sub{font-size:.87rem;color:var(--muted);}
+
+.field{margin-bottom:16px;}
+.field label{display:block;font-size:.8rem;font-weight:700;color:var(--muted);margin-bottom:6px;letter-spacing:.5px;text-transform:uppercase;}
+.field input,.field select,.field textarea{
+  width:100%;padding:12px 16px;border:1.5px solid var(--border);
+  border-radius:10px;font-family:'Nunito',sans-serif;font-size:.95rem;
+  outline:none;transition:border .2s;background:#fafafa;
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--green);background:white;}
+.field textarea{height:130px;resize:vertical;}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.private-row{display:flex;align-items:flex-start;gap:12px;background:var(--cream);border-radius:10px;padding:14px 16px;margin-bottom:20px;}
+.private-row input[type=checkbox]{width:18px;height:18px;accent-color:var(--forest);margin-top:2px;cursor:pointer;flex-shrink:0;}
+.private-row label{font-size:.88rem;color:var(--muted);line-height:1.6;cursor:pointer;}
+.private-row label strong{color:var(--forest);}
+.form-msg{display:none;padding:12px 16px;border-radius:10px;font-size:.9rem;font-weight:600;margin-bottom:16px;}
+.form-msg.success{background:#f0fdf4;border:1px solid #86efac;color:#166534;}
+.form-msg.error{background:#fef2f2;border:1px solid #fecaca;color:#dc2626;}
+.send-btn{width:100%;padding:15px;border:none;border-radius:12px;background:linear-gradient(135deg,var(--forest),var(--green));color:white;font-family:'Nunito',sans-serif;font-size:1.05rem;font-weight:700;cursor:pointer;transition:opacity .2s;}
+.send-btn:hover{opacity:.88;}
+.send-btn:disabled{opacity:.6;cursor:not-allowed;}
+
+/* SUCCESS */
+#successBox{display:none;text-align:center;padding:60px 40px;background:white;border-radius:20px;border:2px solid #86efac;box-shadow:0 4px 20px rgba(0,0,0,0.07);}
+.success-icon{font-size:4rem;margin-bottom:16px;}
+#successBox h2{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:var(--forest);margin-bottom:12px;}
+#successBox p{color:var(--muted);font-size:1rem;line-height:1.75;max-width:480px;margin:0 auto 28px;}
+.success-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+.btn-green{background:linear-gradient(135deg,var(--forest),var(--green));color:white;padding:13px 28px;border-radius:10px;text-decoration:none;font-weight:700;font-size:.95rem;}
+.btn-cream{background:var(--cream);color:var(--forest);padding:13px 28px;border-radius:10px;text-decoration:none;font-weight:700;font-size:.95rem;border:2px solid var(--border);}
+
+/* REV LOGIN SHORTCUTS */
+.pastor-login-strip{
+  background:white;border-radius:16px;padding:24px 28px;
+  border:1px solid var(--border);margin-bottom:40px;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:16px;
+}
+.pls-text h4{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:800;color:var(--forest);}
+.pls-text p{font-size:.85rem;color:var(--muted);margin-top:3px;}
+.pls-btns{display:flex;gap:10px;}
+.pls-btn{padding:9px 20px;border-radius:8px;text-decoration:none;font-size:.88rem;font-weight:700;transition:all .2s;}
+.pls-btn.katamei{background:rgba(26,61,43,0.08);color:var(--forest);border:1.5px solid rgba(26,61,43,0.2);}
+.pls-btn.kemei{background:rgba(42,74,122,0.08);color:#1a2a5a;border:1.5px solid rgba(42,74,122,0.2);}
+.pls-btn:hover{opacity:.8;transform:translateY(-1px);}
+
+footer{background:var(--forest);color:rgba(255,255,255,0.65);text-align:center;padding:24px;font-size:.88rem;}
+footer a{color:var(--amber);text-decoration:none;margin:0 8px;}
+
+@media(max-width:700px){.rev-cards{grid-template-columns:1fr;}.field-row{grid-template-columns:1fr;}.nav-links{display:none;}.hamburger{display:flex;}}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="index.html">
+    <div class="logo-circle">AIC</div>
+    <div class="logo-text">
+      <span class="bold">AIC Kabarnet Town Church</span>
+      <span class="sub">Africa Inland Church Kenya</span>
+    </div>
+  </a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="services.html">Services</a>
+    <a href="ministries.html">Ministries</a>
+    <a href="events.html">Events</a>
+    <a href="prayer.html">🙏 Prayer</a>
+    <a href="register.html">Join Us</a>
+    <a href="contact.html">Contact</a>
+    <a href="contact.html" class="nav-cta">Give Online</a>
+  </div>
+  <div class="hamburger" onclick="document.querySelector('.nav-links').style.display='flex'">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="page-hero">
+  <h1>Message Your <em>Pastor</em></h1>
+  <p>Need guidance, prayer, or pastoral counsel? Send a private, confidential message directly to Rev. Katamei or Rev. Kemei.</p>
+</div>
+
+<div class="content">
+
+  <!-- Pastor Login Shortcuts -->
+  <div class="pastor-login-strip">
+    <div class="pls-text">
+      <h4>🔐 Are you a Pastor?</h4>
+      <p>Log in to your personal inbox to read messages and send replies.</p>
+    </div>
+    <div class="pls-btns">
+      <a class="pls-btn katamei" href="rev-katamei.html">Rev. Katamei's Inbox →</a>
+      <a class="pls-btn kemei"   href="rev-kemei.html">Rev. Kemei's Inbox →</a>
+    </div>
+  </div>
+
+  <!-- STEP 1: Choose Rev -->
+  <div class="step-header">
+    <div class="step-num">✦ Step 1 of 2</div>
+    <h2>Choose Your Pastor</h2>
+    <p>Select the pastor you would like to send your message to.</p>
+  </div>
+
+  <div class="rev-cards">
+    <!-- REV KATAMEI -->
+    <div class="rev-card" id="card-katamei" onclick="selectRev('katamei')">
+      <div class="rev-photo">
+        👤
+        <div class="rev-check">✓</div>
+      </div>
+      <h3>Rev. Katamei</h3>
+      <div class="rev-title">Senior Pastor / Lead Minister</div>
+      <div class="rev-desc">Available for spiritual guidance, marriage counselling, pastoral care, and general church matters. Known for his warm, approachable pastoral style.</div>
+      <div class="rev-tags">
+        <span class="rev-tag">Pastoral Care</span>
+        <span class="rev-tag">Counselling</span>
+        <span class="rev-tag">Baptism</span>
+        <span class="rev-tag">Leadership</span>
+      </div>
+      <button class="select-btn">Select Rev. Katamei →</button>
+    </div>
+
+    <!-- REV KEMEI -->
+    <div class="rev-card" id="card-kemei" onclick="selectRev('kemei')">
+      <div class="rev-photo" style="background:linear-gradient(160deg,#2a4a7a,#1a2a5a);">
+        👤
+        <div class="rev-check">✓</div>
+      </div>
+      <h3>Rev. Kemei</h3>
+      <div class="rev-title">Associate Pastor / Discipleship</div>
+      <div class="rev-desc">Specialises in discipleship, youth matters, Bible study guidance, and personal spiritual growth. Passionate about equipping every believer to mature in faith.</div>
+      <div class="rev-tags">
+        <span class="rev-tag">Discipleship</span>
+        <span class="rev-tag">Youth</span>
+        <span class="rev-tag">Bible Study</span>
+        <span class="rev-tag">Mentorship</span>
+      </div>
+      <button class="select-btn">Select Rev. Kemei →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: Message Form -->
+  <div id="formSection">
+    <div class="step-header">
+      <div class="step-num">✦ Step 2 of 2</div>
+      <h2>Write Your Message</h2>
+      <p>Your message will be sent privately to <strong id="selectedName"></strong>.</p>
+    </div>
+    <input type="hidden" id="selectedRev" value="">
+
+    <div class="form-panel">
+      <div class="form-panel-header">
+        <div class="fph-icon">✉️</div>
+        <div>
+          <div class="fph-title">Your Message</div>
+          <div class="fph-sub">All messages are treated with the utmost care and confidentiality.</div>
+        </div>
+      </div>
+
+      <div class="form-msg" id="formMsg"></div>
+
+      <div class="field-row">
+        <div class="field"><label>First Name *</label><input type="text" id="msgFirst" placeholder="Your first name"></div>
+        <div class="field"><label>Last Name</label><input type="text" id="msgLast" placeholder="Your last name"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Email Address</label><input type="email" id="msgEmail" placeholder="your@email.com"></div>
+        <div class="field"><label>Phone Number</label><input type="tel" id="msgPhone" placeholder="+254 7XX XXX XXX"></div>
+      </div>
+      <div class="field">
+        <label>Subject / Topic</label>
+        <select id="msgSubject">
+          <option value="pastoral-care">🙏 Pastoral Care</option>
+          <option value="counselling">💬 Counselling Request</option>
+          <option value="prayer">🙌 Prayer Request</option>
+          <option value="baptism">💧 Baptism Enquiry</option>
+          <option value="marriage">💍 Marriage & Family</option>
+          <option value="discipleship">📖 Discipleship / Mentorship</option>
+          <option value="general">📌 General Enquiry</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Your Message *</label>
+        <textarea id="msgBody" placeholder="Share what is on your heart. Your message is private and confidential…"></textarea>
+      </div>
+      <div class="private-row">
+        <input type="checkbox" id="msgPrivate" checked>
+        <label for="msgPrivate">
+          <strong>Keep this message private</strong> — Only the selected pastor will be able to read this message. It will not be shared with other staff or church leaders.
+        </label>
+      </div>
+      <button class="send-btn" id="sendBtn" onclick="submitMessage()">Send Message 🙏</button>
+    </div>
+  </div>
+
+  <!-- SUCCESS BOX -->
+  <div id="successBox">
+    <div class="success-icon">🙏</div>
+    <h2>Message Sent!</h2>
+    <p>Your message has been delivered privately to <strong id="successRev"></strong>. They will respond to you as soon as possible — usually within 24–48 hours. God bless you.</p>
+    <div class="success-btns">
+      <a href="index.html" class="btn-green">← Back to Home</a>
+      <a href="prayer.html" class="btn-cream">Submit a Prayer Request</a>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  © 2026 AIC Kabarnet Town Church &nbsp;·&nbsp;
+  <a href="index.html">Home</a><a href="about.html">About</a>
+  <a href="events.html">Events</a><a href="prayer.html">Prayer</a>
+  <a href="register.html">Join Us</a><a href="contact.html">Contact</a>
+</footer>
+</body>
+</html>

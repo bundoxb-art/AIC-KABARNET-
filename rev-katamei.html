@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rev. Katamei — Pastoral Inbox</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { getFirestore, collection, getDocs, doc, updateDoc, addDoc,
+           query, where, orderBy, serverTimestamp, deleteDoc }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  // 🔧 REPLACE with your Firebase config
+  const firebaseConfig = {
+    apiKey: "AIzaSyCCgdLBBo_mzemQ7fdF6QH3lLUX5S6pX5s",
+    authDomain: "aic-kabarnet.firebaseapp.com",
+    projectId: "aic-kabarnet",
+    storageBucket: "aic-kabarnet.firebasestorage.app",
+    messagingSenderId: "424755060378",
+    appId: "1:424755060378:web:3b9f6a4cccdc57444e4923",
+    measurementId: "G-QSYXZ0VP6F"
+  };
+
+  // ✅ Set Rev. Katamei's email here — must match Firebase Auth user
+  const REV_EMAIL = "katamei@aickabarnet.org";
+  const REV_ID    = "katamei";
+  const REV_NAME  = "Rev. Katamei";
+
+  const app  = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db   = getFirestore(app);
+
+  onAuthStateChanged(auth, user => {
+    if (user && user.email === REV_EMAIL) {
+      showDashboard(user.email);
+      loadMessages();
+      loadMembers();
+      loadPrayers();
+    } else if (user && user.email !== REV_EMAIL) {
+      signOut(auth);
+      showLoginError('This account does not have access to Rev. Katamei\'s inbox.');
+    } else {
+      showLogin();
+    }
+  });
+
+  window.doLogin = async () => {
+    const email = document.getElementById('loginEmail').value.trim();
+    const pass  = document.getElementById('loginPass').value;
+    const btn   = document.getElementById('loginBtn');
+    const err   = document.getElementById('loginErr');
+    btn.textContent = 'Signing in…'; btn.disabled = true; err.style.display='none';
+    try {
+      await signInWithEmailAndPassword(auth, email, pass);
+    } catch(e) {
+      err.textContent = 'Incorrect email or password.';
+      err.style.display='block'; btn.textContent='Sign In'; btn.disabled=false;
+    }
+  };
+  window.doLogout = async () => await signOut(auth);
+
+  // ── LOAD MESSAGES ────────────────────────────────────────
+  window.loadMessages = async (filter='all') => {
+    const list = document.getElementById('msgList');
+    list.innerHTML = '<div class="loading">Loading messages…</div>';
+    try {
+      const q    = query(collection(db,'pastoralMessages'), where('toRev','==',REV_ID), orderBy('createdAt','desc'));
+      const snap = await getDocs(q);
+      let msgs   = [];
+      snap.forEach(d => msgs.push({ id:d.id, ...d.data() }));
+
+      document.getElementById('cntAll').textContent    = msgs.length;
+      document.getElementById('cntUnread').textContent = msgs.filter(m=>m.status==='unread').length;
+      document.getElementById('cntReplied').textContent= msgs.filter(m=>m.status==='replied').length;
+
+      if (filter !== 'all') msgs = msgs.filter(m => m.status === filter);
+      if (!msgs.length) { list.innerHTML = '<div class="empty">📭 No messages found.</div>'; return; }
+
+      list.innerHTML = msgs.map(m => `
+        <div class="msg-card ${m.status}" id="mc-${m.id}">
+          <div class="mc-top">
+            <div class="mc-sender">
+              <div class="mc-avatar">${m.firstName?m.firstName[0].toUpperCase():'?'}</div>
+              <div>
+                <div class="mc-name">${m.firstName} ${m.lastName||''}</div>
+                <div class="mc-contact">
+                  ${m.email?`<a href="mailto:${m.email}">✉️ ${m.email}</a>`:''}
+                  ${m.phone?`<a href="tel:${m.phone}">📞 ${m.phone}</a>`:''}
+                </div>
+              </div>
+            </div>
+            <div class="mc-meta">
+              <span class="mc-subj subj-${m.subject}">${subjectLabel(m.subject)}</span>
+              <span class="mc-status st-${m.status}">${statusLabel(m.status)}</span>
+              ${m.isPrivate?'<span class="mc-private">🔒 Private</span>':''}
+            </div>
+          </div>
+          <div class="mc-message">"${m.message}"</div>
+          ${m.reply ? `<div class="mc-reply-preview"><span class="rp-label">Your Reply:</span> "${m.reply}"</div>` : ''}
+          <div class="mc-actions">
+            <button class="btn-reply-open" onclick="openReply('${m.id}','${esc(m.firstName)}','${esc(m.email||'')}')">✏️ ${m.reply ? 'Edit Reply' : 'Reply'}</button>
+            ${m.status==='unread'?`<button class="btn-read" onclick="markStatus('${m.id}','read')">👁️ Mark Read</button>`:''}
+            ${m.status!=='archived'?`<button class="btn-archive" onclick="markStatus('${m.id}','archived')">📁 Archive</button>`:''}
+            ${m.email?`<a class="btn-email" href="mailto:${m.email}?subject=Re: Pastoral Message from AIC Kabarnet">📧 Email Directly</a>`:''}
+            <button class="btn-del" onclick="deleteMsg('${m.id}')">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+    } catch(e) {
+      list.innerHTML = '<div class="err">⚠️ Could not load. Check your Firebase config.</div>';
+    }
+  };
+
+  // ── SEND REPLY ───────────────────────────────────────────
+  window.sendReply = async () => {
+    const id    = document.getElementById('replyMsgId').value;
+    const reply = document.getElementById('replyText').value.trim();
+    const btn   = document.getElementById('replyBtn');
+    if (!reply) { alert('Please write a reply.'); return; }
+    btn.textContent = 'Sending…'; btn.disabled = true;
+    try {
+      await updateDoc(doc(db,'pastoralMessages',id), { reply, status:'replied', repliedAt:serverTimestamp() });
+      closeReply();
+      loadMessages(document.getElementById('activeFilter').value);
+      showToast('✅ Reply saved successfully!');
+    } catch(e) { alert('Error saving reply.'); }
+    btn.textContent = 'Send Reply'; btn.disabled = false;
+  };
+
+  window.openReply = (id, name, email) => {
+    document.getElementById('replyMsgId').value  = id;
+    document.getElementById('replyToName').textContent  = name;
+    document.getElementById('replyToEmail').textContent = email ? `(${email})` : '';
+    document.getElementById('replyText').value   = '';
+    document.getElementById('replyModal').style.display = 'flex';
+  };
+  window.closeReply = () => { document.getElementById('replyModal').style.display = 'none'; };
+
+  window.markStatus = async (id, status) => {
+    await updateDoc(doc(db,'pastoralMessages',id), { status });
+    loadMessages(document.getElementById('activeFilter').value);
+  };
+  window.deleteMsg = async (id) => {
+    if (!confirm('Delete this message?')) return;
+    await deleteDoc(doc(db,'pastoralMessages',id));
+    loadMessages(document.getElementById('activeFilter').value);
+  };
+
+  // ── LOAD MEMBERS ─────────────────────────────────────────
+  window.loadMembers = async () => {
+    const list = document.getElementById('memberList');
+    list.innerHTML = '<div class="loading">Loading…</div>';
+    try {
+      const snap = await getDocs(query(collection(db,'members'), orderBy('createdAt','desc')));
+      const all  = []; snap.forEach(d => all.push({ id:d.id, ...d.data() }));
+      document.getElementById('cntMembers').textContent = all.length;
+      if (!all.length) { list.innerHTML = '<div class="empty">No registered members yet.</div>'; return; }
+      list.innerHTML = all.map(m => `
+        <div class="member-row">
+          <div class="member-av">${m.firstName?m.firstName[0].toUpperCase():'?'}${m.lastName?m.lastName[0].toUpperCase():''}</div>
+          <div class="member-info">
+            <div class="mi-name">${m.firstName} ${m.lastName||''}</div>
+            <div class="mi-det">
+              ${m.phone?`📞 ${m.phone}`:''}
+              ${m.email?` · ✉️ ${m.email}`:''}
+              ${m.membership?` · 🎫 ${memberLabel(m.membership)}`:''}
+            </div>
+            ${m.ministry&&m.ministry.length?`<div class="mi-min">🙋 ${m.ministry.join(', ')}</div>`:''}
+          </div>
+          <span class="ms-badge st-${m.status||'pending'}">${m.status==='active'?'✅ Active':m.status==='archived'?'📁 Archived':'⏳ Pending'}</span>
+        </div>
+      `).join('');
+    } catch(e) { list.innerHTML = '<div class="err">⚠️ Error loading members.</div>'; }
+  };
+
+  // ── LOAD PRAYERS ─────────────────────────────────────────
+  window.loadPrayers = async () => {
+    const list = document.getElementById('prayerList');
+    list.innerHTML = '<div class="loading">Loading…</div>';
+    try {
+      const snap = await getDocs(query(collection(db,'prayerRequests'), orderBy('createdAt','desc')));
+      const all  = []; snap.forEach(d => all.push({ id:d.id, ...d.data() }));
+      document.getElementById('cntPrayers').textContent = all.filter(p=>p.status==='new').length;
+      if (!all.length) { list.innerHTML = '<div class="empty">No prayer requests yet.</div>'; return; }
+      list.innerHTML = all.map(p => `
+        <div class="prayer-row status-${p.status}">
+          <div class="pr-header">
+            <span class="pr-name">🙏 ${p.name||'Anonymous'}</span>
+            <span class="pr-cat">${p.category||'General'}</span>
+            <span class="pr-st st-${p.status}">${p.status==='new'?'🔔 New':p.status==='prayed'?'✅ Prayed':'📁 Archived'}</span>
+          </div>
+          <div class="pr-text">"${p.request}"</div>
+          <div class="pr-acts">
+            ${p.status!=='prayed'?`<button class="btn-prayed" onclick="markPrayer('${p.id}','prayed')">✅ Mark Prayed</button>`:''}
+            <button class="btn-archive-pr" onclick="markPrayer('${p.id}','archived')">📁 Archive</button>
+          </div>
+        </div>
+      `).join('');
+    } catch(e) { list.innerHTML = '<div class="err">⚠️ Error loading prayers.</div>'; }
+  };
+
+  window.markPrayer = async (id, status) => {
+    await updateDoc(doc(db,'prayerRequests',id), { status }); loadPrayers();
+  };
+
+  // ── FILTER ────────────────────────────────────────────────
+  window.filterMsgs = (val, el) => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('activeFilter').value = val;
+    loadMessages(val);
+  };
+
+  // ── TABS ─────────────────────────────────────────────────
+  window.switchTab = (tab) => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.style.display='none');
+    document.getElementById('tab-'+tab).style.display='block';
+    event.currentTarget.classList.add('active');
+  };
+
+  // ── HELPERS ──────────────────────────────────────────────
+  function showDashboard(email) {
+    document.getElementById('loginPage').style.display='none';
+    document.getElementById('dashboard').style.display='block';
+    document.getElementById('revEmail').textContent = email;
+  }
+  function showLogin() {
+    document.getElementById('loginPage').style.display='flex';
+    document.getElementById('dashboard').style.display='none';
+  }
+  function showLoginError(msg) {
+    document.getElementById('loginPage').style.display='flex';
+    document.getElementById('dashboard').style.display='none';
+    const err = document.getElementById('loginErr');
+    err.textContent = msg; err.style.display='block';
+  }
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.style.opacity='1';
+    setTimeout(()=>t.style.opacity='0', 3000);
+  }
+  function subjectLabel(s) {
+    const l={
+      'pastoral-care':'🙏 Pastoral Care','counselling':'💬 Counselling',
+      'prayer':'🙌 Prayer','baptism':'💧 Baptism',
+      'marriage':'💍 Marriage','discipleship':'📖 Discipleship','general':'📌 General'
+    };
+    return l[s]||s;
+  }
+  function statusLabel(s) {
+    return s==='unread'?'🔴 Unread':s==='read'?'👁️ Read':s==='replied'?'✅ Replied':'📁 Archived';
+  }
+  function memberLabel(v) {
+    const l={new:'New Visitor',regular:'Regular',full:'Full Member',transfer:'Transfer'};
+    return l[v]||v;
+  }
+  function esc(s){ return encodeURIComponent(s||''); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key==='Enter' && document.getElementById('loginPage').style.display!=='none') doLogin();
+  });
+</script>
+
+<style>
+:root{--forest:#1a3d2b;--green:#2a6041;--leaf:#3d8c5a;--gold:#c9922a;--amber:#e8a838;--cream:#f9f4ec;--warm:#f3ead8;--text:#1c1c1c;--muted:#6b7280;--border:#e5e7eb;--red:#dc2626;--white:#fff;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Nunito',sans-serif;color:var(--text);background:#f0f4f1;min-height:100vh;}
+
+/* LOGIN */
+#loginPage{display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,var(--forest),var(--green));}
+.login-card{background:white;border-radius:24px;padding:48px 44px;width:100%;max-width:420px;box-shadow:0 24px 60px rgba(0,0,0,0.25);animation:popIn .4s cubic-bezier(.34,1.56,.64,1) both;}
+@keyframes popIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+.login-avatar{
+  width:80px;height:80px;border-radius:50%;margin:0 auto 16px;
+  background:linear-gradient(135deg,var(--forest),var(--green));
+  display:flex;align-items:center;justify-content:center;
+  font-size:2.2rem;color:rgba(255,255,255,0.7);
+  border:4px solid var(--gold);
+}
+.login-card h1{font-family:'Playfair Display',serif;font-size:1.6rem;text-align:center;color:var(--forest);}
+.login-card .rev-subtitle{text-align:center;color:var(--gold);font-weight:700;font-size:.9rem;margin:4px 0 24px;}
+.form-group{margin-bottom:16px;}
+.form-group label{display:block;font-size:.82rem;font-weight:700;color:var(--muted);margin-bottom:6px;letter-spacing:.5px;}
+.form-group input{width:100%;padding:13px 16px;border:1.5px solid var(--border);border-radius:10px;font-family:'Nunito',sans-serif;font-size:.97rem;transition:border .2s;outline:none;}
+.form-group input:focus{border-color:var(--green);}
+.login-btn{width:100%;padding:14px;border:none;border-radius:10px;background:linear-gradient(135deg,var(--forest),var(--green));color:white;font-family:'Nunito',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:opacity .2s;}
+.login-btn:hover{opacity:.88;}
+.login-btn:disabled{opacity:.6;}
+.login-err{display:none;background:#fef2f2;border:1px solid #fecaca;color:var(--red);padding:10px 14px;border-radius:8px;font-size:.88rem;margin-bottom:14px;}
+.login-note{text-align:center;font-size:.78rem;color:var(--muted);margin-top:16px;}
+
+/* DASHBOARD */
+#dashboard{display:none;}
+
+/* TOPBAR */
+.topbar{background:var(--forest);padding:0 28px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 14px rgba(0,0,0,0.2);}
+.tb-left{display:flex;align-items:center;gap:14px;}
+.tb-avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--amber));display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:900;color:var(--forest);border:2px solid rgba(201,146,42,0.5);}
+.tb-name{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;color:white;}
+.tb-role{font-size:.75rem;color:rgba(255,255,255,0.6);}
+.tb-right{display:flex;align-items:center;gap:12px;}
+.tb-link{color:rgba(255,255,255,0.7);text-decoration:none;font-size:.85rem;padding:6px 12px;border-radius:6px;transition:all .2s;}
+.tb-link:hover{color:var(--amber);}
+.tb-email{color:rgba(255,255,255,0.55);font-size:.82rem;background:rgba(255,255,255,.1);padding:5px 12px;border-radius:50px;}
+.logout-btn{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.2);color:white;padding:7px 16px;border-radius:8px;font-family:'Nunito',sans-serif;font-size:.88rem;font-weight:600;cursor:pointer;transition:all .2s;}
+.logout-btn:hover{background:rgba(255,255,255,0.25);}
+
+.body-wrap{padding:28px;max-width:1100px;margin:0 auto;}
+
+/* STAT CARDS */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:28px;}
+.stat-card{background:white;border-radius:14px;padding:22px;border:1px solid var(--border);display:flex;align-items:center;gap:14px;box-shadow:0 1px 4px rgba(0,0,0,.05);}
+.sc-icon{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.sc-num{font-family:'Playfair Display',serif;font-size:1.9rem;font-weight:900;line-height:1;}
+.sc-lbl{font-size:.78rem;color:var(--muted);margin-top:3px;}
+
+/* TABS */
+.tabs-bar{display:flex;gap:6px;margin-bottom:22px;background:white;border-radius:12px;padding:6px;box-shadow:0 1px 4px rgba(0,0,0,.05);}
+.tab-btn{flex:1;padding:10px 16px;border:none;background:transparent;border-radius:8px;font-family:'Nunito',sans-serif;font-size:.9rem;font-weight:600;color:var(--muted);cursor:pointer;transition:all .2s;text-align:center;}
+.tab-btn.active{background:var(--forest);color:white;}
+.tab-pane{display:none;}
+.tab-pane:first-of-type{display:block;}
+#tab-messages{display:block;}
+
+/* FILTER BAR */
+.filter-bar{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;}
+.filter-btn{padding:7px 16px;border-radius:50px;border:1.5px solid var(--border);background:white;color:var(--muted);font-family:'Nunito',sans-serif;font-size:.85rem;font-weight:700;cursor:pointer;transition:all .2s;}
+.filter-btn.active,.filter-btn:hover{background:var(--forest);color:white;border-color:var(--forest);}
+.search-input{flex:1;min-width:180px;padding:8px 14px;border:1.5px solid var(--border);border-radius:50px;font-family:'Nunito',sans-serif;font-size:.9rem;outline:none;}
+.search-input:focus{border-color:var(--green);}
+input#activeFilter{display:none;}
+
+/* MESSAGE CARDS */
+.msg-card{background:white;border-radius:16px;padding:22px;margin-bottom:14px;border:1px solid var(--border);border-left:4px solid var(--border);transition:all .2s;animation:slideIn .3s ease both;}
+@keyframes slideIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.msg-card.unread{border-left-color:var(--red);}
+.msg-card.read{border-left-color:var(--amber);}
+.msg-card.replied{border-left-color:var(--leaf);}
+.msg-card.archived{border-left-color:var(--muted);opacity:.65;}
+.msg-card:hover{box-shadow:0 6px 20px rgba(0,0,0,0.07);}
+.mc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;flex-wrap:wrap;gap:10px;}
+.mc-sender{display:flex;gap:12px;align-items:center;}
+.mc-avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--forest),var(--leaf));color:white;font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.mc-name{font-weight:700;font-size:.97rem;}
+.mc-contact{display:flex;gap:12px;flex-wrap:wrap;margin-top:3px;}
+.mc-contact a{font-size:.8rem;color:var(--green);text-decoration:none;}
+.mc-contact a:hover{text-decoration:underline;}
+.mc-meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+.mc-subj,.mc-status,.mc-private{padding:3px 10px;border-radius:50px;font-size:.72rem;font-weight:700;}
+.mc-subj{background:#f3f4f6;color:var(--muted);}
+.mc-status.st-unread{background:#fef2f2;color:var(--red);}
+.mc-status.st-read{background:#fef6e4;color:#92400e;}
+.mc-status.st-replied{background:#f0fdf4;color:#166534;}
+.mc-status.st-archived{background:#f3f4f6;color:var(--muted);}
+.mc-private{background:#faf5ff;color:#6b21a8;}
+.mc-message{font-size:.93rem;color:var(--muted);line-height:1.7;font-style:italic;background:var(--cream);border-radius:8px;padding:12px 14px;margin-bottom:12px;}
+.mc-reply-preview{background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:.88rem;color:#166534;}
+.rp-label{font-weight:700;margin-right:6px;}
+.mc-actions{display:flex;gap:8px;flex-wrap:wrap;}
+.btn-reply-open{padding:7px 16px;border:none;border-radius:8px;background:linear-gradient(135deg,var(--forest),var(--green));color:white;font-family:'Nunito',sans-serif;font-size:.85rem;font-weight:700;cursor:pointer;transition:opacity .2s;}
+.btn-reply-open:hover{opacity:.85;}
+.btn-read,.btn-archive,.btn-email{padding:7px 14px;border:1.5px solid var(--border);border-radius:8px;background:white;color:var(--muted);font-family:'Nunito',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .2s;text-decoration:none;display:inline-flex;align-items:center;}
+.btn-read:hover{border-color:var(--amber);color:var(--amber);}
+.btn-archive:hover{border-color:var(--muted);background:var(--muted);color:white;}
+.btn-email:hover{border-color:var(--green);color:var(--green);}
+.btn-del{padding:7px 10px;border:1.5px solid #fecaca;border-radius:8px;background:white;color:var(--red);font-family:'Nunito',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .2s;}
+.btn-del:hover{background:var(--red);color:white;}
+
+/* MEMBER LIST */
+.member-row{display:flex;align-items:center;gap:14px;padding:16px;border:1px solid var(--border);border-radius:12px;margin-bottom:10px;background:white;transition:all .2s;}
+.member-row:hover{box-shadow:0 4px 14px rgba(0,0,0,0.06);}
+.member-av{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--forest),var(--leaf));color:white;font-family:'Playfair Display',serif;font-size:1rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.member-info{flex:1;}
+.mi-name{font-weight:700;font-size:.95rem;}
+.mi-det{font-size:.82rem;color:var(--muted);margin-top:3px;}
+.mi-min{font-size:.8rem;color:var(--green);margin-top:3px;font-weight:600;}
+.ms-badge{padding:4px 10px;border-radius:50px;font-size:.72rem;font-weight:700;white-space:nowrap;}
+.st-active{background:#f0fdf4;color:#166534;}
+.st-pending{background:#fef6e4;color:#92400e;}
+.st-archived{background:#f3f4f6;color:var(--muted);}
+
+/* PRAYER LIST */
+.prayer-row{border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:10px;background:white;transition:all .2s;}
+.prayer-row.status-new{border-left:4px solid #6b21a8;}
+.prayer-row.status-prayed{opacity:.7;}
+.pr-header{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;}
+.pr-name{font-weight:700;font-size:.93rem;flex:1;}
+.pr-cat{padding:3px 10px;border-radius:50px;font-size:.72rem;font-weight:700;background:#f3f4f6;color:var(--muted);}
+.pr-st{padding:3px 10px;border-radius:50px;font-size:.72rem;font-weight:700;}
+.st-new{background:#faf5ff;color:#6b21a8;}
+.st-prayed{background:#f0fdf4;color:#166534;}
+.st-archived{background:#f3f4f6;color:var(--muted);}
+.pr-text{font-size:.9rem;color:var(--muted);font-style:italic;line-height:1.65;margin-bottom:12px;}
+.pr-acts{display:flex;gap:8px;}
+.btn-prayed{padding:5px 14px;border:1.5px solid #86efac;border-radius:7px;background:white;color:#166534;font-family:'Nunito',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .2s;}
+.btn-prayed:hover{background:#166534;color:white;}
+.btn-archive-pr{padding:5px 14px;border:1.5px solid var(--border);border-radius:7px;background:white;color:var(--muted);font-family:'Nunito',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .2s;}
+.btn-archive-pr:hover{background:var(--muted);color:white;}
+
+/* REPLY MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:1000;align-items:center;justify-content:center;padding:20px;}
+.modal-box{background:white;border-radius:20px;padding:36px;width:100%;max-width:540px;box-shadow:0 24px 60px rgba(0,0,0,0.3);animation:popIn .3s ease both;}
+.modal-box h3{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:800;color:var(--forest);margin-bottom:6px;}
+.modal-to{font-size:.88rem;color:var(--muted);margin-bottom:20px;}
+.modal-to strong{color:var(--forest);}
+.reply-textarea{width:100%;height:140px;padding:14px;border:1.5px solid var(--border);border-radius:12px;font-family:'Nunito',sans-serif;font-size:.95rem;outline:none;resize:vertical;transition:border .2s;}
+.reply-textarea:focus{border-color:var(--green);}
+.modal-actions{display:flex;gap:10px;margin-top:16px;}
+.reply-send-btn{flex:1;padding:13px;border:none;border-radius:10px;background:linear-gradient(135deg,var(--forest),var(--green));color:white;font-family:'Nunito',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:opacity .2s;}
+.reply-send-btn:hover{opacity:.88;}
+.reply-cancel-btn{padding:13px 22px;border:1.5px solid var(--border);border-radius:10px;background:white;color:var(--muted);font-family:'Nunito',sans-serif;font-size:.95rem;font-weight:600;cursor:pointer;transition:all .2s;}
+.reply-cancel-btn:hover{border-color:var(--red);color:var(--red);}
+
+/* TOAST */
+#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:var(--forest);color:white;padding:12px 24px;border-radius:50px;font-weight:700;font-size:.92rem;opacity:0;transition:opacity .4s;pointer-events:none;z-index:9999;}
+
+.loading,.empty,.err{text-align:center;padding:36px;color:var(--muted);}
+.err{color:var(--red);}
+
+.panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+.panel-header h3{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:800;color:var(--forest);}
+.refresh-btn{padding:7px 14px;border:1.5px solid var(--border);border-radius:8px;background:white;font-family:'Nunito',sans-serif;font-size:.85rem;font-weight:600;color:var(--muted);cursor:pointer;transition:all .2s;}
+.refresh-btn:hover{border-color:var(--green);color:var(--green);}
+
+@media(max-width:700px){.stats-row{grid-template-columns:1fr 1fr;}.tabs-bar{flex-wrap:wrap;}.body-wrap{padding:16px;}.topbar{padding:0 16px;}.tb-email,.tb-link{display:none;}}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN ══ -->
+<div id="loginPage">
+  <div class="login-card">
+    <div class="login-avatar">👤</div>
+    <h1>Pastor's Inbox</h1>
+    <div class="rev-subtitle">Rev. Katamei — AIC Kabarnet Town Church</div>
+    <div class="login-err" id="loginErr"></div>
+    <div class="form-group">
+      <label>EMAIL ADDRESS</label>
+      <input type="email" id="loginEmail" placeholder="katamei@aickabarnet.org" value="katamei@aickabarnet.org">
+    </div>
+    <div class="form-group">
+      <label>PASSWORD</label>
+      <input type="password" id="loginPass" placeholder="Your password">
+    </div>
+    <button class="login-btn" id="loginBtn" onclick="doLogin()">Sign In →</button>
+    <div class="login-note">🔒 This inbox is private and accessible only to Rev. Katamei.<br><a href="pastor-contact.html" style="color:var(--green);">← Send a message to a pastor</a></div>
+  </div>
+</div>
+
+<!-- ══ DASHBOARD ══ -->
+<div id="dashboard">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="tb-left">
+      <div class="tb-avatar">RK</div>
+      <div>
+        <div class="tb-name">Rev. Katamei</div>
+        <div class="tb-role">Senior Pastor — AIC Kabarnet Town Church</div>
+      </div>
+    </div>
+    <div class="tb-right">
+      <a href="index.html" class="tb-link">🏠 Home</a>
+      <a href="pastor-contact.html" class="tb-link">✉️ Public Page</a>
+      <a href="rev-kemei.html" class="tb-link">Rev. Kemei's Inbox</a>
+      <div class="tb-email" id="revEmail"></div>
+      <button class="logout-btn" onclick="doLogout()">Sign Out</button>
+    </div>
+  </div>
+
+  <div class="body-wrap">
+
+    <!-- STATS -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="sc-icon" style="background:#fef2f2;">🔴</div>
+        <div><div class="sc-num" id="cntUnread" style="color:var(--red);">—</div><div class="sc-lbl">Unread Messages</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-icon" style="background:#f0fdf4;">✅</div>
+        <div><div class="sc-num" id="cntReplied" style="color:var(--leaf);">—</div><div class="sc-lbl">Replied</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-icon" style="background:#fef6e4;">📬</div>
+        <div><div class="sc-num" id="cntAll" style="color:var(--gold);">—</div><div class="sc-lbl">Total Messages</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-icon" style="background:#e8f5ee;">👥</div>
+        <div><div class="sc-num" id="cntMembers" style="color:var(--green);">—</div><div class="sc-lbl">Members</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-icon" style="background:#faf5ff;">🙏</div>
+        <div><div class="sc-num" id="cntPrayers" style="color:#6b21a8;">—</div><div class="sc-lbl">New Prayers</div></div>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs-bar">
+      <button class="tab-btn active" onclick="switchTab('messages')">✉️ Messages</button>
+      <button class="tab-btn" onclick="switchTab('members')">👥 Members</button>
+      <button class="tab-btn" onclick="switchTab('prayers')">🙏 Prayer Requests</button>
+    </div>
+
+    <!-- MESSAGES TAB -->
+    <div class="tab-pane" id="tab-messages">
+      <div class="panel-header">
+        <h3>📬 Your Messages</h3>
+        <button class="refresh-btn" onclick="loadMessages(document.getElementById('activeFilter').value)">🔄 Refresh</button>
+      </div>
+      <input type="hidden" id="activeFilter" value="all">
+      <div class="filter-bar">
+        <button class="filter-btn active" onclick="filterMsgs('all',this)">All</button>
+        <button class="filter-btn" onclick="filterMsgs('unread',this)">🔴 Unread</button>
+        <button class="filter-btn" onclick="filterMsgs('read',this)">👁️ Read</button>
+        <button class="filter-btn" onclick="filterMsgs('replied',this)">✅ Replied</button>
+        <button class="filter-btn" onclick="filterMsgs('archived',this)">📁 Archived</button>
+        <input class="search-input" placeholder="🔍 Search messages…" oninput="searchMsgs(this.value)">
+      </div>
+      <div id="msgList"><div class="loading">Loading messages…</div></div>
+    </div>
+
+    <!-- MEMBERS TAB -->
+    <div class="tab-pane" id="tab-members">
+      <div class="panel-header">
+        <h3>👥 Registered Members</h3>
+        <button class="refresh-btn" onclick="loadMembers()">🔄 Refresh</button>
+      </div>
+      <div id="memberList"><div class="loading">Loading…</div></div>
+    </div>
+
+    <!-- PRAYERS TAB -->
+    <div class="tab-pane" id="tab-prayers">
+      <div class="panel-header">
+        <h3>🙏 Prayer Requests</h3>
+        <button class="refresh-btn" onclick="loadPrayers()">🔄 Refresh</button>
+      </div>
+      <div id="prayerList"><div class="loading">Loading…</div></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- REPLY MODAL -->
+<div class="modal-overlay" id="replyModal">
+  <div class="modal-box">
+    <h3>✏️ Write Your Reply</h3>
+    <div class="modal-to">To: <strong id="replyToName"></strong> <span id="replyToEmail"></span></div>
+    <input type="hidden" id="replyMsgId">
+    <textarea class="reply-textarea" id="replyText" placeholder="Write your pastoral reply here. Be encouraging, prayerful, and clear…"></textarea>
+    <div class="modal-actions">
+      <button class="reply-send-btn" id="replyBtn" onclick="sendReply()">Send Reply ✉️</button>
+      <button class="reply-cancel-btn" onclick="closeReply()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+function searchMsgs(q){
+  document.querySelectorAll('.msg-card').forEach(c=>{
+    c.style.display=c.textContent.toLowerCase().includes(q.toLowerCase())?'':'none';
+  });
+}
+</script>
+</body>
+</html>

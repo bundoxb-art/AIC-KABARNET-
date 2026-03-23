@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIC Kabarnet Town Church | Africa Inland Church Kenya</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --forest:   #1a3d2b;
+    --green:    #2a6041;
+    --leaf:     #3d8c5a;
+    --gold:     #c9922a;
+    --amber:    #e8a838;
+    --cream:    #f9f4ec;
+    --warm:     #f3ead8;
+    --text:     #1c1c1c;
+    --muted:    #5a5a5a;
+    --white:    #ffffff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    color: var(--text);
+    background: var(--white);
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    background: rgba(26,61,43,0.97);
+    backdrop-filter: blur(10px);
+    padding: 0 5%;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 70px;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+  }
+  .nav-logo { display: flex; align-items: center; gap: 14px; text-decoration: none; }
+  .logo-circle {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), var(--amber));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 20px; font-weight: 900; color: var(--forest);
+    flex-shrink: 0; box-shadow: 0 0 0 3px rgba(201,146,42,0.3);
+  }
+  .logo-text { color: var(--white); }
+  .logo-text span { display: block; }
+  .logo-text .bold { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 700; }
+  .logo-text .sub { font-size: 11px; color: var(--amber); letter-spacing: 1.5px; text-transform: uppercase; }
+
+  .nav-links { display: flex; gap: 6px; }
+  .nav-links a {
+    color: rgba(255,255,255,0.85); text-decoration: none;
+    padding: 7px 14px; border-radius: 6px;
+    font-size: 14px; font-weight: 500;
+    transition: all .2s;
+  }
+  .nav-links a:hover { background: rgba(255,255,255,0.12); color: var(--amber); }
+  .nav-cta {
+    background: var(--gold) !important; color: var(--forest) !important;
+    font-weight: 700 !important; padding: 8px 18px !important;
+  }
+  .nav-cta:hover { background: var(--amber) !important; }
+
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+  .hamburger span { width: 24px; height: 2px; background: white; border-radius: 2px; }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    background:
+      linear-gradient(160deg, rgba(26,61,43,0.9) 0%, rgba(42,96,65,0.75) 60%, rgba(201,146,42,0.2) 100%),
+      url('https://images.unsplash.com/photo-1507692812060-98338d07aca3?w=1600&q=80') center/cover;
+    display: flex; align-items: center;
+    padding: 120px 8% 80px;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 70% 50%, rgba(201,146,42,0.15) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .hero-content { max-width: 680px; position: relative; z-index: 1; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(201,146,42,0.2); border: 1px solid rgba(201,146,42,0.5);
+    color: var(--amber); padding: 6px 16px; border-radius: 50px;
+    font-size: 13px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+    margin-bottom: 24px;
+    animation: fadeUp 0.6s ease both;
+  }
+  .hero-badge::before { content: '✦'; }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 7vw, 5.5rem);
+    font-weight: 900; line-height: 1.05;
+    color: var(--white);
+    margin-bottom: 20px;
+    animation: fadeUp 0.6s .15s ease both;
+  }
+  .hero h1 em { color: var(--amber); font-style: normal; }
+  .hero-sub {
+    font-size: 1.15rem; color: rgba(255,255,255,0.82);
+    line-height: 1.75; margin-bottom: 36px;
+    animation: fadeUp 0.6s .3s ease both;
+  }
+  .hero-buttons {
+    display: flex; gap: 14px; flex-wrap: wrap;
+    animation: fadeUp 0.6s .45s ease both;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--gold), var(--amber));
+    color: var(--forest); padding: 14px 32px;
+    border-radius: 8px; text-decoration: none;
+    font-weight: 700; font-size: 1rem;
+    box-shadow: 0 4px 20px rgba(201,146,42,0.4);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(201,146,42,0.5); }
+  .btn-outline {
+    border: 2px solid rgba(255,255,255,0.5);
+    color: var(--white); padding: 14px 32px;
+    border-radius: 8px; text-decoration: none;
+    font-weight: 600; font-size: 1rem;
+    transition: all .2s;
+  }
+  .btn-outline:hover { border-color: var(--amber); color: var(--amber); }
+
+  /* Stats bar */
+  .stats-bar {
+    display: flex; gap: 0;
+    margin-top: 60px;
+    animation: fadeUp 0.6s .6s ease both;
+  }
+  .stat-item {
+    padding: 0 28px 0 0; border-right: 1px solid rgba(255,255,255,0.2);
+    margin-right: 28px;
+  }
+  .stat-item:last-child { border: none; }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem; font-weight: 900;
+    color: var(--amber); line-height: 1;
+  }
+  .stat-label { font-size: 0.82rem; color: rgba(255,255,255,0.7); margin-top: 4px; }
+
+  /* ── SECTION SHARED ── */
+  .section { padding: 90px 8%; }
+  .section-alt { background: var(--cream); }
+  .section-dark { background: var(--forest); color: white; }
+  .sec-head { text-align: center; margin-bottom: 60px; }
+  .sec-tag {
+    display: inline-block;
+    background: rgba(42,96,65,0.1); color: var(--green);
+    padding: 5px 16px; border-radius: 50px;
+    font-size: 12px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .section-dark .sec-tag { background: rgba(201,146,42,0.2); color: var(--amber); }
+  .sec-head h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 800;
+    line-height: 1.2;
+  }
+  .sec-head p { font-size: 1.05rem; color: var(--muted); max-width: 580px; margin: 12px auto 0; line-height: 1.75; }
+  .section-dark .sec-head p { color: rgba(255,255,255,0.7); }
+  .accent-line {
+    width: 50px; height: 4px; border-radius: 2px;
+    background: linear-gradient(90deg, var(--gold), var(--amber));
+    margin: 16px auto 0;
+  }
+
+  /* ── PASTOR ── */
+  .pastor-wrap {
+    display: grid; grid-template-columns: 1fr 1.3fr; gap: 70px;
+    align-items: center;
+  }
+  .pastor-img-wrap { position: relative; }
+  .pastor-img-bg {
+    width: 100%; padding-bottom: 110%;
+    background: linear-gradient(160deg, var(--leaf), var(--forest));
+    border-radius: 24px; position: relative; overflow: hidden;
+  }
+  .pastor-img-bg img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    opacity: 0.9;
+  }
+  .pastor-badge {
+    position: absolute; bottom: -18px; right: -18px;
+    background: linear-gradient(135deg, var(--gold), var(--amber));
+    color: var(--forest); padding: 18px 22px;
+    border-radius: 16px; text-align: center;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  }
+  .pastor-badge .years { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 900; }
+  .pastor-badge .yr-label { font-size: 11px; font-weight: 700; letter-spacing: 1px; }
+  .pastor-info { padding: 10px 0; }
+  .pastor-info .sec-tag { text-align: left; display: inline-block; }
+  .pastor-info h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.6rem, 3.5vw, 2.4rem); font-weight: 800;
+    margin: 10px 0 6px; line-height: 1.2;
+  }
+  .pastor-title { color: var(--gold); font-weight: 600; font-size: 1rem; margin-bottom: 20px; }
+  .pastor-info p { color: var(--muted); line-height: 1.8; font-size: 1rem; margin-bottom: 16px; }
+  blockquote.pastor-quote {
+    border-left: 4px solid var(--gold); padding-left: 20px;
+    font-family: 'Playfair Display', serif; font-size: 1.1rem;
+    color: var(--forest); font-style: italic; margin: 24px 0;
+  }
+
+  /* ── SERVICE TIMES ── */
+  .times-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px;
+  }
+  .time-card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 16px; padding: 32px;
+    transition: transform .2s, background .2s;
+  }
+  .time-card:hover { transform: translateY(-4px); background: rgba(255,255,255,0.1); }
+  .time-card-icon {
+    width: 52px; height: 52px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--gold), var(--amber));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; margin-bottom: 18px;
+  }
+  .time-card h3 {
+    font-family: 'Playfair Display', serif; font-size: 1.2rem;
+    color: white; margin-bottom: 14px;
+  }
+  .time-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.08);
+    font-size: 0.9rem;
+  }
+  .time-row:last-child { border: none; }
+  .time-row .service-name { color: rgba(255,255,255,0.75); }
+  .time-row .service-time { color: var(--amber); font-weight: 600; }
+
+  /* ── HOW CAN WE SERVE ── */
+  .serve-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px;
+  }
+  .serve-card {
+    background: var(--white);
+    border: 1px solid rgba(0,0,0,0.07);
+    border-radius: 16px; padding: 36px 28px;
+    text-decoration: none; color: inherit;
+    transition: all .25s; position: relative; overflow: hidden;
+  }
+  .serve-card::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, var(--gold), var(--amber));
+    transform: scaleX(0); transition: transform .3s;
+    transform-origin: left;
+  }
+  .serve-card:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(0,0,0,0.1); }
+  .serve-card:hover::after { transform: scaleX(1); }
+  .serve-icon {
+    width: 60px; height: 60px; border-radius: 16px; margin-bottom: 20px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+  }
+  .serve-card h3 { font-family: 'Playfair Display', serif; font-size: 1.2rem; margin-bottom: 10px; }
+  .serve-card p { color: var(--muted); font-size: 0.93rem; line-height: 1.7; margin-bottom: 18px; }
+  .serve-link { color: var(--green); font-weight: 700; font-size: 0.9rem; display: flex; align-items: center; gap: 4px; }
+
+  /* ── MINISTRIES ── */
+  .ministry-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;
+  }
+  .ministry-card {
+    background: var(--white); border-radius: 16px; padding: 30px 22px;
+    text-align: center;
+    border: 1px solid rgba(0,0,0,0.07);
+    transition: all .25s;
+    cursor: pointer;
+  }
+  .ministry-card:hover { transform: translateY(-5px); box-shadow: 0 12px 35px rgba(42,96,65,0.15); border-color: var(--leaf); }
+  .ministry-icon { font-size: 2.4rem; margin-bottom: 14px; }
+  .ministry-card h3 { font-family: 'Playfair Display', serif; font-size: 1.05rem; margin-bottom: 6px; color: var(--forest); }
+  .ministry-card p { font-size: 0.85rem; color: var(--muted); }
+
+  /* ── IMPACT STATS ── */
+  .impact-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 30px;
+  }
+  .impact-card { text-align: center; padding: 30px 20px; }
+  .impact-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 3.2rem; font-weight: 900;
+    color: var(--amber); line-height: 1;
+  }
+  .impact-card h3 { font-size: 1rem; font-weight: 700; color: white; margin: 10px 0 8px; }
+  .impact-card p { font-size: 0.87rem; color: rgba(255,255,255,0.6); line-height: 1.6; }
+
+  /* ── SCRIPTURE ── */
+  .scripture-section {
+    background: linear-gradient(135deg, var(--gold) 0%, var(--amber) 100%);
+    padding: 70px 8%; text-align: center;
+  }
+  .scripture-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.4rem, 3.5vw, 2.2rem);
+    font-weight: 700; color: var(--forest);
+    line-height: 1.5; max-width: 800px; margin: 0 auto 16px;
+    font-style: italic;
+  }
+  .scripture-ref { font-size: 1rem; font-weight: 700; color: var(--forest); opacity: 0.7; }
+
+  /* ── NEWS ── */
+  .news-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 28px; }
+  .news-card {
+    background: var(--white); border-radius: 16px; overflow: hidden;
+    border: 1px solid rgba(0,0,0,0.07);
+    transition: all .25s;
+  }
+  .news-card:hover { transform: translateY(-5px); box-shadow: 0 16px 40px rgba(0,0,0,0.1); }
+  .news-img {
+    height: 180px;
+    background: linear-gradient(135deg, var(--leaf), var(--forest));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3rem; color: rgba(255,255,255,0.3);
+    position: relative;
+  }
+  .news-cat {
+    position: absolute; top: 16px; left: 16px;
+    background: var(--gold); color: var(--forest);
+    padding: 4px 12px; border-radius: 50px;
+    font-size: 11px; font-weight: 700; letter-spacing: 1px;
+  }
+  .news-body { padding: 24px; }
+  .news-date { font-size: 0.82rem; color: var(--gold); font-weight: 600; margin-bottom: 8px; }
+  .news-body h3 { font-family: 'Playfair Display', serif; font-size: 1.1rem; margin-bottom: 10px; line-height: 1.4; }
+  .news-body p { color: var(--muted); font-size: 0.9rem; line-height: 1.65; }
+
+  /* ── CONTACT ── */
+  .contact-wrap {
+    display: grid; grid-template-columns: 1fr 1.2fr; gap: 60px; align-items: start;
+  }
+  .contact-info h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem; font-weight: 800; margin-bottom: 20px;
+  }
+  .contact-info p { color: var(--muted); line-height: 1.8; margin-bottom: 30px; }
+  .contact-item {
+    display: flex; gap: 16px; align-items: flex-start;
+    margin-bottom: 22px;
+  }
+  .contact-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    background: var(--warm); color: var(--green);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .contact-item .detail { font-size: 0.88rem; color: var(--muted); }
+  .contact-item .value { font-weight: 600; color: var(--text); }
+  .contact-form { background: var(--cream); border-radius: 20px; padding: 40px; }
+  .contact-form h3 { font-family: 'Playfair Display', serif; font-size: 1.5rem; margin-bottom: 24px; }
+  .form-row { margin-bottom: 16px; }
+  .form-row label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; color: var(--muted); }
+  .form-row input, .form-row textarea, .form-row select {
+    width: 100%; padding: 12px 16px;
+    border: 1.5px solid rgba(0,0,0,0.1); border-radius: 10px;
+    font-family: 'Nunito', sans-serif; font-size: 0.95rem;
+    background: white; color: var(--text);
+    transition: border .2s;
+    outline: none;
+  }
+  .form-row input:focus, .form-row textarea:focus, .form-row select:focus { border-color: var(--green); }
+  .form-row textarea { height: 110px; resize: vertical; }
+  .form-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .btn-submit {
+    width: 100%; padding: 14px;
+    background: linear-gradient(135deg, var(--forest), var(--green));
+    color: white; border: none; border-radius: 10px;
+    font-family: 'Nunito', sans-serif; font-size: 1rem; font-weight: 700;
+    cursor: pointer; transition: opacity .2s;
+    margin-top: 8px;
+  }
+  .btn-submit:hover { opacity: 0.88; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: #0f2419; color: rgba(255,255,255,0.75);
+    padding: 70px 8% 30px;
+  }
+  .footer-grid {
+    display: grid; grid-template-columns: 1.8fr 1fr 1fr 1fr; gap: 40px;
+    margin-bottom: 50px;
+  }
+  .footer-brand .logo-circle { margin-bottom: 16px; }
+  .footer-brand p { font-size: 0.9rem; line-height: 1.8; color: rgba(255,255,255,0.55); margin-bottom: 20px; }
+  .social-icons { display: flex; gap: 10px; }
+  .social-icon {
+    width: 38px; height: 38px; border-radius: 8px;
+    background: rgba(255,255,255,0.1);
+    display: flex; align-items: center; justify-content: center;
+    text-decoration: none; color: rgba(255,255,255,0.7);
+    font-size: 16px; transition: all .2s;
+  }
+  .social-icon:hover { background: var(--gold); color: var(--forest); }
+  .footer-col h4 {
+    font-family: 'Playfair Display', serif; font-size: 1rem;
+    color: white; margin-bottom: 18px;
+    padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .footer-col a {
+    display: block; color: rgba(255,255,255,0.55); text-decoration: none;
+    font-size: 0.9rem; margin-bottom: 10px; transition: color .2s;
+  }
+  .footer-col a:hover { color: var(--amber); }
+  .subscribe-form { display: flex; gap: 8px; margin-top: 14px; }
+  .subscribe-form input {
+    flex: 1; padding: 10px 14px; border: none; border-radius: 8px;
+    background: rgba(255,255,255,0.1); color: white;
+    font-family: 'Nunito', sans-serif; outline: none;
+    font-size: 0.9rem;
+  }
+  .subscribe-form input::placeholder { color: rgba(255,255,255,0.4); }
+  .subscribe-form button {
+    padding: 10px 16px; background: var(--gold); border: none;
+    border-radius: 8px; color: var(--forest); font-weight: 700;
+    cursor: pointer; font-family: 'Nunito', sans-serif;
+    transition: background .2s;
+  }
+  .subscribe-form button:hover { background: var(--amber); }
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,0.08);
+    padding-top: 24px; display: flex;
+    justify-content: space-between; align-items: center;
+    font-size: 0.85rem; color: rgba(255,255,255,0.4);
+    flex-wrap: wrap; gap: 10px;
+  }
+  .footer-bottom a { color: rgba(255,255,255,0.5); text-decoration: none; margin-left: 16px; }
+  .footer-bottom a:hover { color: var(--amber); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    .pastor-wrap, .contact-wrap { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .hero h1 { font-size: 2.8rem; }
+    .stats-bar { gap: 16px; }
+    .stat-item { padding-right: 16px; margin-right: 16px; }
+  }
+  @media (max-width: 600px) {
+    .section { padding: 60px 5%; }
+    .hero { padding: 100px 5% 60px; }
+    .footer-grid { grid-template-columns: 1fr; }
+    .stats-bar { flex-wrap: wrap; }
+    .form-2col { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════ NAV ══════════ -->
+<nav>
+  <a class="nav-logo" href="#">
+    <div class="logo-circle">AIC</div>
+    <div class="logo-text">
+      <span class="bold">AIC Kabarnet Town Church</span>
+      <span class="sub">Africa Inland Church Kenya</span>
+    </div>
+  </a>
+  <div class="nav-links">
+    <a href="about.html">About</a>
+    <a href="services.html">Services</a>
+    <a href="ministries.html">Ministries</a>
+    <a href="events.html">Events</a>
+    <a href="prayer.html">🙏 Prayer</a>
+    <a href="pastor-contact.html">✉️ Pastors</a>
+    <a href="register.html">Join Us</a>
+    <a href="contact.html">Contact</a>
+    <a href="contact.html" class="nav-cta">Give Online</a>
+  </div>
+  <div class="hamburger">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ══════════ HERO ══════════ -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">Africa Inland Church · Kabarnet, Baringo County</div>
+    <h1>Welcome to<br><em>AIC Kabarnet</em><br>Town Church</h1>
+    <p class="hero-sub">
+      A community of faith rooted in the love of Christ — worshipping together,
+      growing together, and serving Kabarnet and beyond with grace and purpose.
+    </p>
+    <div class="hero-buttons">
+      <a href="#services" class="btn-primary">Join Us Sunday</a>
+      <a href="#about" class="btn-outline">Learn More</a>
+    </div>
+    <div class="stats-bar">
+      <div class="stat-item">
+        <div class="stat-num">500+</div>
+        <div class="stat-label">Members</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">6</div>
+        <div class="stat-label">Ministries</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">40+</div>
+        <div class="stat-label">Years Serving</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">1</div>
+        <div class="stat-label">Community</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ ABOUT / VISION ══════════ -->
+<section class="section" id="about">
+  <div class="sec-head">
+    <div class="sec-tag">Our Foundation</div>
+    <h2>Vision & Mission</h2>
+    <p>We are a Bible-centred church committed to making disciples, transforming lives, and building a community of faith in Kabarnet and the surrounding region.</p>
+    <div class="accent-line"></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:900px;margin:0 auto;">
+    <div style="background:var(--cream);border-radius:20px;padding:36px;border-left:5px solid var(--gold);">
+      <div style="font-size:2rem;margin-bottom:14px;">🎯</div>
+      <h3 style="font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--forest);margin-bottom:12px;">Our Vision</h3>
+      <p style="color:var(--muted);line-height:1.8;font-size:0.97rem;">"A vibrant, Christ-centred church transforming lives and communities through the power of the Holy Spirit, reaching Kabarnet and beyond for Jesus Christ."</p>
+    </div>
+    <div style="background:var(--cream);border-radius:20px;padding:36px;border-left:5px solid var(--green);">
+      <div style="font-size:2rem;margin-bottom:14px;">🌱</div>
+      <h3 style="font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--forest);margin-bottom:12px;">Our Mission</h3>
+      <p style="color:var(--muted);line-height:1.8;font-size:0.97rem;">"To make disciples of all nations through worship, prayer, fellowship, and service — fulfilling the Great Commission with love and integrity."</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ PASTOR ══════════ -->
+<section class="section section-alt" id="pastor">
+  <div class="pastor-wrap">
+    <div class="pastor-img-wrap">
+      <div class="pastor-img-bg">
+        <!-- Placeholder for pastor image -->
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:rgba(255,255,255,0.35);">
+          <div style="font-size:5rem;">👤</div>
+          <div style="font-size:0.9rem;margin-top:10px;letter-spacing:1px;">PASTOR PHOTO</div>
+        </div>
+      </div>
+      <div class="pastor-badge">
+        <div class="years">AIC</div>
+        <div class="yr-label">KABARNET</div>
+      </div>
+    </div>
+    <div class="pastor-info">
+      <div class="sec-tag">Our Leadership</div>
+      <h2>Meet Our Senior Pastor</h2>
+      <div class="pastor-title">Senior Pastor — AIC Kabarnet Town Church</div>
+      <p>Our Senior Pastor leads AIC Kabarnet Town Church with a heart for God's people and a deep commitment to the Word of God. Under his leadership, the church has grown in faith, service, and community impact across Baringo County.</p>
+      <p>He is passionate about discipleship, prayer, and seeing every member of the congregation reach their full potential in Christ.</p>
+      <blockquote class="pastor-quote">
+        "Come to us as you are. You are welcome here — God's table has room for everyone."
+      </blockquote>
+      <a href="#contact" class="btn-primary" style="display:inline-block;">Get in Touch</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ SERVICE TIMES ══════════ -->
+<section class="section section-dark" id="services">
+  <div class="sec-head">
+    <div class="sec-tag">Join Us in Worship</div>
+    <h2 style="color:white;">Service Times</h2>
+    <p>We'd love to worship with you. Here's when you can join us at AIC Kabarnet Town Church.</p>
+    <div class="accent-line"></div>
+  </div>
+  <div class="times-grid">
+    <div class="time-card">
+      <div class="time-card-icon">🌅</div>
+      <h3>Sunday Services</h3>
+      <div class="time-row"><span class="service-name">Morning Service (Kiswahili)</span><span class="service-time">7:00 AM</span></div>
+      <div class="time-row"><span class="service-name">English Service</span><span class="service-time">9:00 AM</span></div>
+      <div class="time-row"><span class="service-name">Youth Service</span><span class="service-time">9:00 AM</span></div>
+      <div class="time-row"><span class="service-name">Sunday School</span><span class="service-time">9:00 AM</span></div>
+      <div class="time-row"><span class="service-name">Main Swahili Service</span><span class="service-time">11:00 AM</span></div>
+    </div>
+    <div class="time-card">
+      <div class="time-card-icon">📖</div>
+      <h3>Mid-Week Programmes</h3>
+      <div class="time-row"><span class="service-name">Monday - Prayer Meeting</span><span class="service-time">6:00 PM</span></div>
+      <div class="time-row"><span class="service-name">Wednesday - Bible Study</span><span class="service-time">5:30 PM</span></div>
+      <div class="time-row"><span class="service-name">Thursday - Choir Practice</span><span class="service-time">4:00 PM</span></div>
+      <div class="time-row"><span class="service-name">Friday - Holy Communion</span><span class="service-time">8:00 AM</span></div>
+    </div>
+    <div class="time-card">
+      <div class="time-card-icon">📍</div>
+      <h3>Find Us</h3>
+      <div style="color:rgba(255,255,255,0.7);font-size:0.92rem;line-height:1.8;margin-bottom:16px;">
+        AIC Kabarnet Town Church<br>
+        Kabarnet Town, Off Kabarnet-Eldama Ravine Road<br>
+        P.O. Box — Kabarnet, 30400<br>
+        Baringo County, Kenya
+      </div>
+      <a href="https://maps.google.com/?q=Kabarnet+Kenya" target="_blank" style="display:inline-flex;align-items:center;gap:6px;color:var(--amber);font-size:0.9rem;font-weight:600;text-decoration:none;">
+        📌 View on Map →
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ HOW CAN WE SERVE YOU ══════════ -->
+<section class="section section-alt">
+  <div class="sec-head">
+    <div class="sec-tag">Connect With Us</div>
+    <h2>How Can We Serve You?</h2>
+    <p>Whether you're new to faith, returning to church, or looking to serve — we have a place for you here at AIC Kabarnet.</p>
+    <div class="accent-line"></div>
+  </div>
+  <div class="serve-grid">
+    <a href="register.html" class="serve-card">
+      <div class="serve-icon" style="background:#e8f5ee;">⛪</div>
+      <h3>Plan Your Visit</h3>
+      <p>New to AIC Kabarnet? We'd love to welcome you. Register as a member and become part of our family.</p>
+      <div class="serve-link">Explore →</div>
+    </a>
+    <a href="events.html" class="serve-card">
+      <div class="serve-icon" style="background:#fef6e4;">📅</div>
+      <h3>Upcoming Events</h3>
+      <p>Join us for worship services, conferences, prayer nights, outreaches and community gatherings.</p>
+      <div class="serve-link">Explore →</div>
+    </a>
+    <a href="contact.html" class="serve-card">
+      <div class="serve-icon" style="background:#e8f5ee;">💝</div>
+      <h3>Give Online</h3>
+      <p>Support our mission through tithes, offerings, and special project contributions. Every gift matters.</p>
+      <div class="serve-link">Explore →</div>
+    </a>
+    <a href="prayer.html" class="serve-card">
+      <div class="serve-icon" style="background:#fef6e4;">🙏</div>
+      <h3>Prayer Requests</h3>
+      <p>Share your prayer needs with our pastoral team. We pray for every request with love and faith.</p>
+      <div class="serve-link">Explore →</div>
+    </a>
+  </div>
+</section>
+
+<!-- ══════════ MINISTRIES ══════════ -->
+<section class="section" id="ministries">
+  <div class="sec-head">
+    <div class="sec-tag">Ministries</div>
+    <h2>Serving All Generations</h2>
+    <p>Our ministries are designed to nurture faith, build relationships, and serve the community across all ages.</p>
+    <div class="accent-line"></div>
+  </div>
+  <div class="ministry-grid">
+    <div class="ministry-card">
+      <div class="ministry-icon">🎤</div>
+      <h3>Youth Ministry</h3>
+      <p>AICYF — Kenya</p>
+    </div>
+    <div class="ministry-card">
+      <div class="ministry-icon">👩‍👩‍👧</div>
+      <h3>Women's Ministry</h3>
+      <p>AICWF — Fellowship</p>
+    </div>
+    <div class="ministry-card">
+      <div class="ministry-icon">👨‍👨‍👦</div>
+      <h3>Men's Ministry</h3>
+      <p>Men's Fellowship</p>
+    </div>
+    <div class="ministry-card">
+      <div class="ministry-icon">🧒</div>
+      <h3>Children's Ministry</h3>
+      <p>Sunday School</p>
+    </div>
+    <div class="ministry-card">
+      <div class="ministry-icon">🎵</div>
+      <h3>Music & Worship</h3>
+      <p>Choir & Praise Team</p>
+    </div>
+    <div class="ministry-card">
+      <div class="ministry-icon">🌍</div>
+      <h3>Missions & Outreach</h3>
+      <p>Community Service</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ SCRIPTURE ══════════ -->
+<div class="scripture-section">
+  <div class="scripture-text">
+    "Go therefore and make disciples of all nations, baptizing them in the name of the Father and of the Son and of the Holy Spirit."
+  </div>
+  <div class="scripture-ref">— Matthew 28:19</div>
+</div>
+
+<!-- ══════════ IMPACT ══════════ -->
+<section class="section section-dark">
+  <div class="sec-head">
+    <div class="sec-tag">Our Impact</div>
+    <h2 style="color:white;">Faith in Action</h2>
+    <p>Building a strong foundation of faith in Kabarnet, one heart, one family, one community at a time.</p>
+    <div class="accent-line"></div>
+  </div>
+  <div class="impact-grid">
+    <div class="impact-card">
+      <div class="impact-num">500+</div>
+      <h3>Members</h3>
+      <p>Faithful believers united in worship and service to God and community.</p>
+    </div>
+    <div class="impact-card">
+      <div class="impact-num">6</div>
+      <h3>Active Ministries</h3>
+      <p>Youth, Women, Men, Children, Worship, and Missions departments.</p>
+    </div>
+    <div class="impact-card">
+      <div class="impact-num">40+</div>
+      <h3>Years of Service</h3>
+      <p>Decades of serving the Kabarnet community with the love of Christ.</p>
+    </div>
+    <div class="impact-card">
+      <div class="impact-num">1</div>
+      <h3>County Served</h3>
+      <p>Reaching Baringo County and the surrounding regions with the Gospel.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ NEWS ══════════ -->
+<section class="section section-alt" id="news">
+  <div class="sec-head">
+    <div class="sec-tag">Stay Updated</div>
+    <h2>News & Events</h2>
+    <p>Stay connected with what God is doing in and through AIC Kabarnet Town Church.</p>
+    <div class="accent-line"></div>
+  </div>
+  <div class="news-grid">
+    <div class="news-card">
+      <div class="news-img">
+        📖
+        <div class="news-cat">WORSHIP</div>
+      </div>
+      <div class="news-body">
+        <div class="news-date">MARCH 2026</div>
+        <h3>Easter Sunday Celebration Services</h3>
+        <p>Join us for our special Easter services as we celebrate the resurrection of our Lord Jesus Christ. Multiple services available.</p>
+      </div>
+    </div>
+    <div class="news-card">
+      <div class="news-img" style="background:linear-gradient(135deg,#5a7a2a,#2d4a10);">
+        🌍
+        <div class="news-cat">OUTREACH</div>
+      </div>
+      <div class="news-body">
+        <div class="news-date">FEBRUARY 2026</div>
+        <h3>Community Outreach at Kabarnet Market</h3>
+        <p>Our evangelism team held a successful outreach at Kabarnet Market, sharing the gospel and praying for community members.</p>
+      </div>
+    </div>
+    <div class="news-card">
+      <div class="news-img" style="background:linear-gradient(135deg,#8a5c1a,#5a3a0a);">
+        🎵
+        <div class="news-cat">MUSIC</div>
+      </div>
+      <div class="news-body">
+        <div class="news-date">JANUARY 2026</div>
+        <h3>Annual Worship & Praise Concert</h3>
+        <p>AIC Kabarnet choir and praise team led an uplifting annual worship concert attended by hundreds from across Baringo County.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ CONTACT ══════════ -->
+<section class="section" id="contact">
+  <div class="contact-wrap">
+    <div class="contact-info">
+      <div class="sec-tag">Get in Touch</div>
+      <h2>We'd Love to Hear from You</h2>
+      <p>Whether you have a prayer request, want to join a ministry, or simply want to know more about AIC Kabarnet — reach out, we're here for you.</p>
+      <div class="contact-item">
+        <div class="contact-icon">📍</div>
+        <div>
+          <div class="detail">Location</div>
+          <div class="value">AIC Kabarnet Town Church<br>Kabarnet Town, Baringo County, Kenya</div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">📞</div>
+        <div>
+          <div class="detail">Phone</div>
+          <div class="value">+254 XXX XXX XXX</div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">✉️</div>
+        <div>
+          <div class="detail">Email</div>
+          <div class="value"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="e68f888089a6878f858d87848794888392c8899481">[email&#160;protected]</a></div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">🕐</div>
+        <div>
+          <div class="detail">Office Hours</div>
+          <div class="value">Monday – Friday: 8:00 AM – 5:00 PM</div>
+        </div>
+      </div>
+    </div>
+    <div class="contact-form">
+      <h3>Send Us a Message</h3>
+      <div class="form-2col">
+        <div class="form-row">
+          <label>First Name</label>
+          <input type="text" placeholder="Your first name">
+        </div>
+        <div class="form-row">
+          <label>Last Name</label>
+          <input type="text" placeholder="Your last name">
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Email Address</label>
+        <input type="email" placeholder="your@email.com">
+      </div>
+      <div class="form-row">
+        <label>Subject</label>
+        <select>
+          <option>General Enquiry</option>
+          <option>Prayer Request</option>
+          <option>Join a Ministry</option>
+          <option>Pastoral Care</option>
+          <option>Give / Tithe</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>Message</label>
+        <textarea placeholder="How can we help you?"></textarea>
+      </div>
+      <button class="btn-submit">Send Message ✦</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="logo-circle" style="margin-bottom:16px;">AIC</div>
+      <p>AIC Kabarnet Town Church is a vibrant community of believers in the heart of Kabarnet, committed to worship, discipleship, and serving the Baringo community with the love of Jesus Christ.</p>
+      <div class="social-icons">
+        <a class="social-icon" href="#" title="Facebook">f</a>
+        <a class="social-icon" href="#" title="Twitter/X">𝕏</a>
+        <a class="social-icon" href="#" title="YouTube">▶</a>
+        <a class="social-icon" href="#" title="WhatsApp">📲</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>About Us</h4>
+      <a href="register.html">Our History</a>
+      <a href="register.html">Our Pastor</a>
+      <a href="register.html">Leadership</a>
+      <a href="register.html">Strategic Plan</a>
+      <a href="register.html">Core Values</a>
+    </div>
+    <div class="footer-col">
+      <h4>Ministries</h4>
+      <a href="register.html">Youth (AICYF)</a>
+      <a href="register.html">Women's Fellowship</a>
+      <a href="register.html">Men's Fellowship</a>
+      <a href="register.html">Children's Ministry</a>
+      <a href="register.html">Worship & Music</a>
+      <a href="register.html">Missions & Outreach</a>
+    </div>
+    <div class="footer-col">
+      <h4>Newsletter</h4>
+      <p style="font-size:0.88rem;color:rgba(255,255,255,0.5);margin-bottom:4px;">Subscribe for updates, sermons, and events.</p>
+      <div class="subscribe-form">
+        <input type="email" placeholder="Enter your email">
+        <button>Go</button>
+      </div>
+      <div style="margin-top:20px;">
+        <h4>Quick Contact</h4>
+        <a href="tel:+254700000000">📞 +254 XXX XXX XXX</a>
+        <a href="/cdn-cgi/l/email-protection#9ef7f0f8f1defff7fdf5fffcffecf0fbeab0f1ecf9">✉️ <span class="__cf_email__" data-cfemail="e58c8b838aa5848c868e848784978b8091cb8a9782">[email&#160;protected]</span></a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div>© 2026 AIC Kabarnet Town Church · Africa Inland Church Kenya. All rights reserved.</div>
+    <div>
+      <a href="contact.html">Privacy Policy</a>
+      <a href="contact.html">Terms of Service</a>
+      <a href="contact.html">Contact Us</a>
+      <a href="admin.html">Admin</a>
+    </div>
+  </div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+  // Smooth scroll & hamburger menu
+  document.querySelector('.hamburger').addEventListener('click', function() {
+    const links = document.querySelector('.nav-links');
+    if(links.style.display === 'flex') {
+      links.style.display = 'none';
+    } else {
+      links.style.display = 'flex';
+      links.style.flexDirection = 'column';
+      links.style.position = 'absolute';
+      links.style.top = '70px';
+      links.style.right = '0';
+      links.style.left = '0';
+      links.style.background = 'rgba(26,61,43,0.98)';
+      links.style.padding = '20px';
+    }
+  });
+
+  // Intersection Observer for fade-in
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if(e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'tra

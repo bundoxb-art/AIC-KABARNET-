@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ministries — AIC Kabarnet Town Church</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --forest:#1a3d2b;--green:#2a6041;--leaf:#3d8c5a;
+  --gold:#c9922a;--amber:#e8a838;--cream:#f9f4ec;
+  --warm:#f3ead8;--text:#1c1c1c;--muted:#5a5a5a;
+  --border:#e5e7eb;--white:#ffffff;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Nunito',sans-serif;color:var(--text);background:var(--white);overflow-x:hidden;}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(26,61,43,0.97);backdrop-filter:blur(10px);padding:0 5%;display:flex;align-items:center;justify-content:space-between;height:70px;box-shadow:0 2px 20px rgba(0,0,0,0.3);}
+.nav-logo{display:flex;align-items:center;gap:14px;text-decoration:none;}
+.logo-circle{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--amber));display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:20px;font-weight:900;color:var(--forest);flex-shrink:0;box-shadow:0 0 0 3px rgba(201,146,42,0.3);}
+.logo-text .bold{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:white;display:block;}
+.logo-text .sub{font-size:11px;color:var(--amber);letter-spacing:1.5px;text-transform:uppercase;display:block;}
+.nav-links{display:flex;gap:6px;align-items:center;}
+.nav-links a{color:rgba(255,255,255,0.85);text-decoration:none;padding:7px 14px;border-radius:6px;font-size:14px;font-weight:500;transition:all .2s;}
+.nav-links a:hover{background:rgba(255,255,255,0.12);color:var(--amber);}
+.nav-links a.active{background:rgba(201,146,42,0.25);color:var(--amber);}
+.nav-cta{background:var(--gold)!important;color:var(--forest)!important;font-weight:700!important;}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;}
+.hamburger span{width:24px;height:2px;background:white;border-radius:2px;}
+
+/* HERO */
+.page-hero{
+  margin-top:70px;
+  background:
+    linear-gradient(160deg,rgba(26,61,43,0.93) 0%,rgba(61,140,90,0.7) 60%,rgba(201,146,42,0.25) 100%),
+    url('https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=1600&q=80') center/cover;
+  padding:90px 8% 80px;
+}
+.breadcrumb{display:flex;align-items:center;gap:8px;margin-bottom:20px;}
+.breadcrumb a{color:rgba(255,255,255,0.6);text-decoration:none;font-size:13px;}
+.breadcrumb span{color:var(--amber);font-size:13px;}
+.breadcrumb .sep{color:rgba(255,255,255,0.3);font-size:13px;}
+.page-hero h1{font-family:'Playfair Display',serif;font-size:clamp(2.5rem,6vw,4.5rem);font-weight:900;color:white;line-height:1.05;margin-bottom:18px;animation:fadeUp .6s ease both;}
+.page-hero h1 em{color:var(--amber);font-style:normal;}
+.page-hero p{font-size:1.1rem;color:rgba(255,255,255,0.82);line-height:1.75;max-width:560px;animation:fadeUp .6s .15s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+.section-tabs{display:flex;gap:0;padding:0 8%;background:white;border-bottom:2px solid var(--border);position:sticky;top:70px;z-index:100;overflow-x:auto;}
+.tab-link{padding:18px 20px;text-decoration:none;color:var(--muted);font-weight:600;font-size:.9rem;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;transition:all .2s;}
+.tab-link:hover{color:var(--green);}
+.tab-link.active{color:var(--forest);border-bottom-color:var(--gold);}
+
+.section{padding:80px 8%;}
+.section-alt{background:var(--cream);}
+.section-dark{background:var(--forest);color:white;}
+.sec-tag{display:inline-block;background:rgba(42,96,65,0.1);color:var(--green);padding:5px 16px;border-radius:50px;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;}
+.section-dark .sec-tag{background:rgba(201,146,42,0.2);color:var(--amber);}
+.sec-head{margin-bottom:54px;}
+.sec-head.center{text-align:center;}
+.sec-head.center .accent-line{margin:14px auto 0;}
+.sec-head h2{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,4vw,2.8rem);font-weight:800;line-height:1.2;}
+.sec-head p{font-size:1.02rem;color:var(--muted);line-height:1.8;margin-top:12px;max-width:600px;}
+.section-dark .sec-head p{color:rgba(255,255,255,0.7);}
+.accent-line{width:50px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--gold),var(--amber));margin-top:14px;}
+
+/* MINISTRY FEATURE CARDS (big) */
+.ministry-feature{display:grid;grid-template-columns:1fr 1fr;gap:0;border-radius:24px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.1);margin-bottom:48px;border:1px solid var(--border);}
+.ministry-feature.reverse{direction:rtl;}
+.ministry-feature.reverse > *{direction:ltr;}
+.mf-image{
+  min-height:320px;position:relative;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.mf-image .emoji-bg{font-size:6rem;opacity:0.3;position:absolute;}
+.mf-image .mf-badge{
+  position:absolute;top:20px;left:20px;
+  background:linear-gradient(135deg,var(--gold),var(--amber));
+  color:var(--forest);padding:6px 16px;border-radius:50px;
+  font-size:.8rem;font-weight:800;letter-spacing:.5px;
+}
+.ministry-feature.reverse .mf-badge{left:auto;right:20px;}
+.mf-body{background:white;padding:44px 40px;display:flex;flex-direction:column;justify-content:center;}
+.mf-tag{font-size:.78rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;}
+.mf-body h3{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:900;line-height:1.2;margin-bottom:14px;color:var(--forest);}
+.mf-body p{color:var(--muted);line-height:1.82;font-size:.97rem;margin-bottom:20px;}
+.mf-details{display:flex;flex-direction:column;gap:10px;margin-bottom:24px;}
+.mf-detail-row{display:flex;align-items:center;gap:10px;font-size:.88rem;}
+.mf-detail-row .d-icon{width:30px;height:30px;border-radius:8px;background:var(--cream);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.mf-detail-row .d-text{color:var(--muted);}
+.mf-detail-row .d-text strong{color:var(--text);}
+.mf-join-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  background:linear-gradient(135deg,var(--forest),var(--green));
+  color:white;padding:12px 24px;border-radius:10px;
+  text-decoration:none;font-weight:700;font-size:.92rem;
+  width:fit-content;transition:all .2s;
+}
+.mf-join-btn:hover{opacity:.88;transform:translateX(3px);}
+
+/* SMALL MINISTRY CARDS */
+.small-ministries-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;}
+.small-ministry-card{
+  background:white;border-radius:18px;padding:30px;
+  border:1px solid var(--border);
+  display:flex;flex-direction:column;gap:12px;
+  transition:all .25s;
+}
+.small-ministry-card:hover{transform:translateY(-5px);box-shadow:0 14px 36px rgba(42,96,65,0.1);border-color:var(--leaf);}
+.smc-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;}
+.smc-body h3{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:800;color:var(--forest);}
+.smc-body .smc-tag{font-size:.78rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;}
+.smc-body p{font-size:.88rem;color:var(--muted);line-height:1.7;}
+.smc-schedule{background:var(--cream);border-radius:8px;padding:10px 12px;font-size:.82rem;color:var(--muted);margin-top:4px;}
+.smc-schedule strong{color:var(--forest);}
+.smc-join{
+  display:inline-flex;align-items:center;gap:5px;
+  color:var(--green);font-weight:700;font-size:.85rem;
+  text-decoration:none;margin-top:auto;
+  transition:gap .2s;
+}
+.smc-join:hover{gap:8px;}
+
+/* HOW TO JOIN */
+.join-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;}
+.join-step{text-align:center;padding:32px 20px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:18px;transition:all .25s;}
+.join-step:hover{background:rgba(255,255,255,0.13);}
+.step-number{
+  width:54px;height:54px;border-radius:50%;
+  background:linear-gradient(135deg,var(--gold),var(--amber));
+  color:var(--forest);font-family:'Playfair Display',serif;
+  font-size:1.4rem;font-weight:900;
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 18px;
+}
+.join-step h3{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:800;color:white;margin-bottom:10px;}
+.join-step p{font-size:.88rem;color:rgba(255,255,255,0.65);line-height:1.7;}
+
+/* IMPACT */
+.impact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;}
+.impact-card{background:white;border-radius:18px;padding:30px;border:1px solid var(--border);text-align:center;transition:all .25s;}
+.impact-card:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(42,96,65,0.1);}
+.impact-num{font-family:'Playfair Display',serif;font-size:3rem;font-weight:900;color:var(--leaf);line-height:1;}
+.impact-card h3{font-size:.95rem;font-weight:700;color:var(--forest);margin:10px 0 8px;}
+.impact-card p{font-size:.85rem;color:var(--muted);line-height:1.6;}
+
+/* SCRIPTURE & CTA */
+.scripture-banner{background:linear-gradient(135deg,var(--gold),var(--amber));padding:60px 8%;text-align:center;}
+.scripture-banner blockquote{font-family:'Playfair Display',serif;font-size:clamp(1.3rem,3vw,2rem);font-weight:700;color:var(--forest);line-height:1.5;max-width:750px;margin:0 auto 14px;font-style:italic;}
+.scripture-banner cite{font-size:.95rem;font-weight:800;color:var(--forest);opacity:.7;}
+.cta-section{background:var(--cream);padding:80px 8%;text-align:center;}
+.cta-section h2{font-family:'Playfair Display',serif;font-size:2.4rem;font-weight:900;color:var(--forest);margin-bottom:16px;}
+.cta-section p{color:var(--muted);font-size:1.05rem;max-width:500px;margin:0 auto 32px;line-height:1.75;}
+.cta-buttons{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+.btn-primary{background:linear-gradient(135deg,var(--gold),var(--amber));color:var(--forest);padding:14px 32px;border-radius:8px;text-decoration:none;font-weight:700;font-size:1rem;box-shadow:0 4px 20px rgba(201,146,42,0.35);transition:all .2s;}
+.btn-primary:hover{transform:translateY(-2px);}
+.btn-outline{border:2px solid var(--forest);color:var(--forest);padding:14px 32px;border-radius:8px;text-decoration:none;font-weight:600;transition:all .2s;}
+.btn-outline:hover{background:var(--forest);color:white;}
+
+footer{background:var(--forest);color:rgba(255,255,255,0.65);text-align:center;padding:24px;font-size:.88rem;}
+footer a{color:var(--amber);text-decoration:none;margin:0 8px;}
+footer a:hover{color:white;}
+
+@media(max-width:900px){.ministry-feature{grid-template-columns:1fr;}.ministry-feature.reverse{direction:ltr;}.mf-image{min-height:220px;}.nav-links{display:none;}.hamburger{display:flex;}}
+@media(max-width:600px){.section{padding:60px 5%;}.page-hero{padding:60px 5% 50px;}.mf-body{padding:32px 24px;}}
+</style>
+</head>
+<body>
+
+<!-- ══ NAV ══ -->
+<nav>
+  <a class="nav-logo" href="index.html">
+    <div class="logo-circle">AIC</div>
+    <div class="logo-text">
+      <span class="bold">AIC Kabarnet Town Church</span>
+      <span class="sub">Africa Inland Church Kenya</span>
+    </div>
+  </a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="services.html">Services</a>
+    <a href="ministries.html" class="active">Ministries</a>
+    <a href="events.html">Events</a>
+    <a href="prayer.html">🙏 Prayer</a>
+    <a href="register.html">Join Us</a>
+    <a href="contact.html">Contact</a>
+    <a href="contact.html" class="nav-cta">Give Online</a>
+  </div>
+  <div class="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ══ HERO ══ -->
+<div class="page-hero">
+  <div class="breadcrumb">
+    <a href="index.html">Home</a>
+    <span class="sep">›</span>
+    <span>Ministries</span>
+  </div>
+  <h1>Find Your<br><em>Ministry</em></h1>
+  <p>At AIC Kabarnet, there is a place for everyone — young and old, new and long-standing. Discover where you belong and how you can serve.</p>
+</div>
+
+<!-- ══ STICKY TABS ══ -->
+<div class="section-tabs">
+  <a class="tab-link active" href="#youth">Youth</a>
+  <a class="tab-link" href="#women">Women</a>
+  <a class="tab-link" href="#men">Men</a>
+  <a class="tab-link" href="#children">Children</a>
+  <a class="tab-link" href="#more">More Ministries</a>
+  <a class="tab-link" href="#join">How to Join</a>
+</div>
+
+<!-- ══ YOUTH ══ -->
+<section class="section" id="youth">
+  <div class="ministry-feature">
+    <div class="mf-image" style="background:linear-gradient(160deg,#1a3d8a,#2a5aaa);">
+      <div class="emoji-bg">🎤</div>
+      <div class="mf-badge">AICYF — Youth Ministry</div>
+    </div>
+    <div class="mf-body">
+      <div class="mf-tag" style="color:#1a3d8a;">🎤 Youth Ministry</div>
+      <h3>AIC Youth Fellowship (AICYF)</h3>
+      <p>AICYF is the vibrant youth arm of AIC Kabarnet Town Church, bringing together young people aged 13–35 in worship, discipleship, evangelism, and fellowship. Our youth are not the church of tomorrow — they are the church of today!</p>
+      <p>We believe in raising a generation of young people who are rooted in God's Word, passionate about His mission, and equipped to lead in their schools, homes, and communities.</p>
+      <div class="mf-details">
+        <div class="mf-detail-row"><div class="d-icon">👥</div><div class="d-text"><strong>Age Group:</strong> 13 – 35 years</div></div>
+        <div class="mf-detail-row"><div class="d-icon">📅</div><div class="d-text"><strong>Meets:</strong> Every Sunday at 9:00 AM</div></div>
+        <div class="mf-detail-row"><div class="d-icon">📍</div><div class="d-text"><strong>Venue:</strong> Youth Hall, AIC Kabarnet</div></div>
+        <div class="mf-detail-row"><div class="d-icon">🎯</div><div class="d-text"><strong>Focus:</strong> Worship, Evangelism, Leadership, Sports</div></div>
+      </div>
+      <a href="register.html" class="mf-join-btn">Join AICYF →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══ WOMEN ══ -->
+<section class="section section-alt" id="women">
+  <div class="ministry-feature reverse">
+    <div class="mf-body">
+      <div class="mf-tag" style="color:#8a1a5a;">👩 Women's Ministry</div>
+      <h3>AIC Women's Fellowship (AICWF)</h3>
+      <p>The AIC Women's Fellowship is a community of women who come together to grow in faith, support one another, and serve the church and community. We believe that godly women are a powerful force for transformation in the family and society.</p>
+      <p>Our fellowship focuses on prayer, Bible study, discipleship, community service, and equipping women to fulfil their God-given potential in every area of life.</p>
+      <div class="mf-details">
+        <div class="mf-detail-row"><div class="d-icon">👥</div><div class="d-text"><strong>Open To:</strong> All women of AIC Kabarnet</div></div>
+        <div class="mf-detail-row"><div class="d-icon">📅</div><div class="d-text"><strong>Meets:</strong> Every Wednesday at 2:00 PM</div></div>
+        <div class="mf-detail-row"><div class="d-icon">📍</div><div class="d-text"><strong>Venue:</strong> Main Hall, AIC Kabarnet</div></div>
+        <div class="mf-detail-row"><div class="d-icon">🎯</div><div class="d-text"><strong>Focus:</strong> Prayer, Discipleship, Community Service</div></div>
+      </div>
+      <a href="register.html" class="mf-join-btn">Join Women's Fellowship →</a>
+    </div>
+    <div class="mf-image" style="background:linear-gradient(160deg,#8a1a5a,#5a0a3a);">
+      <div class="emoji-bg">👩</div>
+      <div class="mf-badge">AICWF — Women's Ministry</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ MEN ══ -->
+<section class="section" id="men">
+  <div class="ministry-feature">
+    <div class="mf-image" style="background:linear-gradient(160deg,#1a4a3a,#0a2a1a);">
+      <div class="emoji-bg">👨</div>
+      <div class="mf-badge">Men's Fellowship</div>
+    </div>
+    <div class="mf-body">
+      <div class="mf-tag" style="color:var(--forest);">👨 Men's Ministry</div>
+      <h3>AIC Men's Fellowship</h3>
+      <p>The AIC Men's Fellowship exists to raise up godly men who lead their families, serve their communities, and advance the Kingdom of God. We believe that strong men build strong families and strong churches.</p>
+      <p>Our fellowship brings together men of all ages for prayer, accountability, Bible study, and practical discipleship. We also engage in community service projects and evangelism outreach across Baringo County.</p>
+      <div class="mf-details">
+        <div class="mf-detail-row"><div class="d-icon">👥</div><div class="d-text"><strong>Open To:</strong> All men of AIC Kabarnet</div></div>
+        <div class="mf-detail-row"><div class="d-icon">📅</div><div class="d-text"><strong>Meets:</strong> Every Saturday at 7:00 AM</div></div>
+        <div class="mf-detail-row"><div class="d-icon">📍</div><div class="d-text"><strong>Venue:</strong> Church Grounds, AIC Kabarnet</div></div>
+        <div class="mf-detail-row"><div class="d-icon">🎯</div><div class="d-text"><strong>Focus:</strong> Leadership, Accountability, Evangelism</div></div>
+      </div>
+      <a href="register.html" class="mf-join-btn">Join Men's Fellowship →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CHILDREN ══ -->
+<section class="section section-alt" id="children">
+  <div class="ministry-feature reverse">
+    <div class="mf-body">
+      <div class="mf-tag" style="color:#e85a1a;">🧒 Children's Ministry</div>
+      <h3>Sunday School & Children's Ministry</h3>
+      <p>We are passionate about raising children who know, love, and serve Jesus Christ from an early age. Our Sunday School programme provides a safe, fun, and engaging environment for children to learn about God through Bible stories, games, crafts, and songs.</p>
+      <p>All our children's workers are trained and background-checked. We create age-appropriate learning experiences that help children build a strong foundation of faith they will carry for life.</p>
+      <div class="mf-details">
+        <div class="mf-detail-row"><div class="d-icon">👥</div><div class="d-text"><strong>Age Group:</strong> 3 – 12 years</div></div>
+        <div class="mf-detail-row"><div class="d-icon">📅</div><div class="d-text"><strong>Meets:</strong> Every Sunday at 9:00 AM</div></div>
+        <div class="mf-detail-row"><div class="d-icon">📍</div><div class="d-text"><strong>Venue:</strong> Children's Block, AIC Kabarnet</div></div>
+        <div class="mf-detail-row"><div class="d-icon">🎯</div><div class="d-text"><strong>Focus:</strong> Bible, Worship Songs, Creative Arts</div></div>
+      </div>
+      <a href="register.html" class="mf-join-btn">Register Your Child →</a>
+    </div>
+    <div class="mf-image" style="background:linear-gradient(160deg,#e85a1a,#aa3a0a);">
+      <div class="emoji-bg">🧒</div>
+      <div class="mf-badge">Sunday School</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ MORE MINISTRIES ══ -->
+<section class="section" id="more">
+  <div class="sec-head center">
+    <div class="sec-tag">More Ways to Serve</div>
+    <h2>Other Ministries</h2>
+    <p>Beyond our core fellowships, AIC Kabarnet has a rich range of service opportunities for every gift and calling.</p>
+    <div class="accent-line"></div>
+  </div>
+  <div class="small-ministries-grid">
+    <div class="small-ministry-card">
+      <div class="smc-icon" style="background:#fef6e4;">🎵</div>
+      <div class="smc-body">
+        <div class="smc-tag" style="color:var(--gold);">Worship Ministry</div>
+        <h3>Choir & Praise Team</h3>
+        <p>Lead the congregation in worship through music. We have a main choir, a praise and worship team, and a youth worship band.</p>
+        <div class="smc-schedule"><strong>Rehearsals:</strong> Thursday 4:00 PM · Saturday 3:00 PM</div>
+      </div>
+      <a href="register.html" class="smc-join">Join This Ministry →</a>
+    </div>
+    <div class="small-ministry-card">
+      <div class="smc-icon" style="background:#e8f5ee;">🌍</div>
+      <div class="smc-body">
+        <div class="smc-tag" style="color:var(--green);">Outreach</div>
+        <h3>Missions & Evangelism</h3>
+        <p>Take the Gospel to the streets, villages, and unreached communities of Baringo County and beyond through regular outreach teams.</p>
+        <div class="smc-schedule"><strong>Meets:</strong> Last Saturday of every month</div>
+      </div>
+      <a href="register.html" class="smc-join">Join This Ministry →</a>
+    </div>
+    <div class="small-ministry-card">
+      <div class="smc-icon" style="background:#eff6ff;">💻</div>
+      <div class="smc-body">
+        <div class="smc-tag" style="color:#1d4ed8;">Tech Ministry</div>
+        <h3>Media & Technology</h3>
+        <p>Support Sunday services through sound engineering, livestreaming, photography, video production, and social media management.</p>
+        <div class="smc-schedule"><strong>Meets:</strong> Every Sunday from 6:30 AM</div>
+      </div>
+      <a href="register.html" class="smc-join">Join This Ministry →</a>
+    </div>
+    <div class="small-ministry-card">
+      <div class="smc-icon" style="background:#faf5ff;">🤝</div>
+      <div class="smc-body">
+        <div class="smc-tag" style="color:#6b21a8;">Hospitality</div>
+        <h3>Ushering & Welcome Team</h3>
+        <p>Be the first face people see when they walk through our doors. Welcome visitors, manage seating, and create a warm church environment.</p>
+        <div class="smc-schedule"><strong>Meets:</strong> Every Sunday from 6:45 AM</div>
+      </div>
+      <a href="register.html" class="smc-join">Join This Ministry →</a>
+    </div>
+    <div class="small-ministry-card">
+      <div class="smc-icon" style="background:#fff7ed;">🏥</div>
+      <div class="smc-body">
+        <div class="smc-tag" style="color:#c2410c;">Compassion</div>
+        <h3>Mercy & Compassion Ministry</h3>
+        <p>Minister to the sick, bereaved, elderly, and needy within the congregation and the wider Kabarnet community with practical love and care.</p>
+        <div class="smc-schedule"><strong>Meets:</strong> Every Tuesday at 3:00 PM</div>
+      </div>
+      <a href="register.html" class="smc-join">Join This Ministry →</a>
+    </div>
+    <div class="small-ministry-card">
+      <div class="smc-icon" style="background:#f0fdf4;">📖</div>
+      <div class="smc-body">
+        <div class="smc-tag" style="color:#166534;">Discipleship</div>
+        <h3>Bible Study & Small Groups</h3>
+        <p>Grow deeper in God's Word in intimate small groups. We have home cell groups meeting across different neighbourhoods in Kabarnet.</p>
+        <div class="smc-schedule"><strong>Meets:</strong> Wednesday 5:30 PM · Various locations</div>
+      </div>
+      <a href="register.html" class="smc-join">Join This Ministry →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══ IMPACT ══ -->
+<section class="section section-alt">
+  <div class="sec-head center">
+    <div class="sec-tag">Ministry Impact</div>
+    <h2>Faith in Action</h2>
+    <p>Through our ministries, God is transforming lives across Kabarnet and Baringo County.</p>
+    <div class="accent-line"></div>
+  </div>
+  <div class="impact-grid">
+    <div class="impact-card">
+      <div class="impact-num">6+</div>
+      <h3>Active Ministries</h3>
+      <p>Serving all generations from children to seniors.</p>
+    </div>
+    <div class="impact-card">
+      <div class="impact-num">500+</div>
+      <h3>Members Served</h3>
+      <p>Active members across all ministry departments.</p>
+    </div>
+    <div class="impact-card">
+      <div class="impact-num">40+</div>
+      <h3>Trained Volunteers</h3>
+      <p>Dedicated servants giving their time and gifts.</p>
+    </div>
+    <div class="impact-card">
+      <div class="impact-num">12+</div>
+      <h3>Outreaches Per Year</h3>
+      <p>Community evangelism and mercy missions annually.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ HOW TO JOIN ══ -->
+<section class="section section-dark" id="join">
+  <div class="sec-head center">
+    <div class="sec-tag">Get Involved</div>
+    <h2 style="color:white;">How to Join a Ministry</h2>
+    <p>Getting plugged into a ministry is simple. Follow these 4 easy steps to find your place.</p>
+    <div class="accent-line"></div>
+  </div>
+  <div class="join-steps">
+    <div class="join-step">
+      <div class="step-number">1</div>
+      <h3>Attend a Service</h3>
+      <p>Come to one of our Sunday services and experience the church community for yourself first.</p>
+    </div>
+    <div class="join-step">
+      <div class="step-number">2</div>
+      <h3>Register Online</h3>
+      <p>Fill in our online registration form and indicate which ministry or ministries interest you.</p>
+    </div>
+    <div class="join-step">
+      <div class="step-number">3</div>
+      <h3>Meet the Team</h3>
+      <p>A ministry leader will reach out to you to introduce you to the team and next steps.</p>
+    </div>
+    <div class="join-step">
+      <div class="step-number">4</div>
+      <h3>Start Serving!</h3>
+      <p>Attend your first meeting, get oriented, and begin making a difference for God's Kingdom.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SCRIPTURE ══ -->
+<div class="scripture-banner">
+  <blockquote>"Each of you should use whatever gift you have received to serve others, as faithful stewards of God's grace in its various forms."</blockquote>
+  <cite>— 1 Peter 4:10</cite>
+</div>
+
+<!-- ══ CTA ══ -->
+<div class="cta-section">
+  <div class="sec-tag" style="display:inline-block;margin-bottom:14px;">Your Gift is Needed</div>
+  <h2>Ready to Find Your Ministry?</h2>
+  <p>Every person has a gift. Every gift has a place at AIC Kabarnet. Take the next step today!</p>
+  <div class="cta-buttons">
+    <a href="register.html" class="btn-primary">Register & Choose a Ministry</a>
+    <a href="contact.html" class="btn-outline">Ask a Question</a>
+  </div>
+</div>
+
+<footer>
+  © 2026 AIC Kabarnet Town Church &nbsp;·&nbsp;
+  <a href="index.html">Home</a><a href="about.html">About</a><a href="services.html">Services</a>
+  <a href="ministries.html">Ministries</a><a href="events.html">Events</a>
+  <a href="prayer.html">Prayer</a><a href="register.html">Join Us</a>
+  <a href="contact.html">Contact</a><a href="admin.html">Admin</a>
+</footer>
+
+<script>
+function toggleMenu(){
+  const nl=document.querySelector('.nav-links');
+  nl.style.display=nl.style.display==='flex'?'none':'flex';
+  nl.style.flexDirection='column';nl.style.position='absolute';
+  nl.style.top='70px';nl.style.left='0';nl.style.right='0';
+  nl.style.background='rgba(26,61,43,0.98)';nl.style.padding='20px 5%';
+}
+const obs=new IntersectionObserver(e=>{e.forEach(en=>{if(en.isIntersecting){en.target.style.opacity='1';en.target.style.transform='translateY(0)';}});},{threshold:0.08});
+document.querySelectorAll('.ministry-feature,.small-ministry-card,.impact-card,.join-step').forEach(el=>{
+  el.style.opacity='0';el.style.transform='translateY(18px)';
+  el.style.transition='opacity .5s ease,transform .5s ease';obs.observe(el);
+});
+const tabs=document.querySelectorAll('.tab-link');
+const sections=document.querySelectorAll('section[id]');
+window.addEventListener('scroll',()=>{
+  let current='';
+  sections.forEach(s=>{if(window.scrollY>=s.offsetTop-150)current=s.id;});
+  tabs.forEach(t=>{t.classList.remove('active');if(t.getAttribute('href')==='#'+current)t.classList.add('active');});
+});
+</script>
+</body>
+</html>
